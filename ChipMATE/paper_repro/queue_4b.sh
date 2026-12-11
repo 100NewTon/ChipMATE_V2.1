@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# Route A queue for the 4B pair. Runs are in priority order: the most important finish first.
+# Prerequisite: vLLM serving ChipMATE-V-4B on :8001 and ChipMATE-P-4B on :8002.
+# Defaults in the drivers are the paper protocol (N_SAMPLES=10, N_INNER=3, MAX_TURNS=3, NUM_VERIFY_TESTS=1000, temp 1.0).
+# Every run resumes from its samples.jsonl, so re-running this script after an interruption is safe.
+set -x
+cd "$(dirname "$0")"
+# Problems run at once. 8 leaves an A100 mostly idle; smoke_test.sh measures with 32.
+export PARALLEL=${PARALLEL:-32}
+# Python from setup.sh's virtualenv when present.
+PATH=${VENV:-$HOME/venv}/bin:$PATH
+RW=../examples/verilogeval_v2_reworded_v2.jsonl
+OG=../examples/verilogeval_v2.jsonl
+RTLLM=../examples/rtllm_v2.jsonl
+
+# 1. Paper settings, reworded specs
+INPUT=$RW OUT_DIR=runs/4b_paper                                   python3 vev2/vev2_framework.py
+# 2. Verilog agent alone (1 candidate, 1 turn: the Python agent cannot affect the output)
+INPUT=$RW OUT_DIR=runs/4b_vonly       N_INNER=1 MAX_TURNS=1        python3 vev2/vev2_framework.py
+# 3. RTLLM v2 (skipped if the input file has not been built)
+if [ -f "$RTLLM" ]; then
+  INPUT=$RTLLM OUT_DIR=runs/4b_rtllm                               python3 rtllm/rtllm_framework.py
+else
+  echo "SKIP RTLLM: $RTLLM not found"
+fi
+# 4. Original (not reworded) specs: memorization check
+INPUT=$OG OUT_DIR=runs/4b_paper_origspec                          python3 vev2/vev2_framework.py
+# 5. Without the keep-only-improvements rule
+CHIPMATE_NO_BACKTRACK=1 INPUT=$RW OUT_DIR=runs/4b_nobacktrack     python3 vev2/vev2_framework.py
+# 6. Best-of-3 selection, no feedback rounds
+INPUT=$RW OUT_DIR=runs/4b_n3t1        MAX_TURNS=1                  python3 vev2/vev2_framework.py
+# 7-8. N x T sweep points (cut these first if over budget)
+INPUT=$RW OUT_DIR=runs/4b_n5t3        N_INNER=5                    python3 vev2/vev2_framework.py
+INPUT=$RW OUT_DIR=runs/4b_n3t5        MAX_TURNS=5                  python3 vev2/vev2_framework.py
+# 9. Repo's own settings (paper_repro README protocol)
+INPUT=$RW OUT_DIR=runs/4b_repo        N_INNER=5 NUM_VERIFY_TESTS=30 N_SAMPLES=5 python3 vev2/vev2_framework.py

@@ -1,0 +1,66 @@
+"""Summarise one run folder (samples.jsonl, plus stderr.log if present).
+
+Usage: python3 run_stats.py <run_dir> [--elapsed SECONDS --parallel N --price PER_HOUR]
+With --elapsed/--parallel (as smoke_test.sh passes them) it also estimates the full queues.
+"""
+import argparse, collections, json, math, os
+
+# Cost of each queue_4b.sh run relative to one paper-settings VerilogEval run (156 problems x 10
+# samples, n=3, t=3). Rough: assumes cost grows with samples x candidates x turns actually used.
+QUEUE_4B = {'1 paper': 1, '2 vonly (n1 t1)': 0.15, '3 rtllm (50 problems)': 50 / 156, '4 origspec': 1,
+            '5 nobacktrack': 1, '6 n3t1': 0.4, '7 n5t3': 5 / 3, '8 n3t5': 1.3, '9 repo (n5, 5 samples)': 0.85}
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('run_dir')
+    ap.add_argument('--elapsed', type=float)
+    ap.add_argument('--parallel', type=int)
+    ap.add_argument('--price', type=float, default=0)
+    a = ap.parse_args()
+    rows = [json.loads(l) for l in open(os.path.join(a.run_dir, 'samples.jsonl'))]
+    log = os.path.join(a.run_dir, 'stderr.log')
+    log = open(log).read() if os.path.exists(log) else ''
+
+    n = len(rows)
+    if not n:
+        print('no samples saved'); return
+    verdicts = collections.Counter(r['verdict'] for r in rows)
+    synth = collections.Counter(r.get('verdict_synth') for r in rows)
+    matched = [r for r in rows if r.get('matched')]
+    wrong_agree = [r for r in matched if r['verdict'] != 'pass']
+    responses = sum(r['turns_used'] * r['turn_logs'][0]['n'] * 2 for r in rows if r.get('turn_logs'))
+    truncated = log.count('response truncated at max_tokens')
+    failed = log.count('generation failed')
+
+    print(f'\n== {a.run_dir}')
+    print(f'samples saved: {n} over {len({r["task_id"] for r in rows})} problems; generation failures in log: {failed}')
+    print(f'official verdicts: {dict(verdicts)}')
+    print(f'random-testbench verdicts: {dict(synth)}')
+    print(f'agents agreed (matched): {len(matched)}/{n}; of those, wrong by the official testbench: {len(wrong_agree)}')
+    print(f'average turns used: {sum(r["turns_used"] for r in rows) / n:.2f}')
+    print(f'model responses cut off at max_tokens: {truncated}/{responses}'
+          + (f' ({100 * truncated / responses:.1f}%)' if responses else ''))
+
+    problems = []
+    if failed:
+        problems.append('some generations failed: check logs/vllm_*.log, then re-run (finished samples are kept)')
+    if responses and truncated / responses > 0.05:
+        problems.append('more than 5% of responses hit the token cap: set CHIPMATE_MAX_TOKENS=8192 and re-run the smoke test')
+    if verdicts.get('no_code', 0) > 0.1 * n:
+        problems.append('more than 10% of samples have no extractable code: look at a few "verilog" fields in samples.jsonl')
+    print('CHECK: ' + ('looks fine' if not problems else '\n  - ' + '\n  - '.join(problems)))
+
+    if a.elapsed and a.parallel:
+        per_job_batch = a.elapsed / math.ceil(n / a.parallel)  # seconds per batch of `parallel` jobs
+        one_run_h = math.ceil(156 * 10 / a.parallel) * per_job_batch / 3600
+        total_h = one_run_h * sum(QUEUE_4B.values())
+        print(f'\nestimate (rough; from {n} jobs in {a.elapsed / 60:.1f} min at PARALLEL={a.parallel}):')
+        print(f'  one paper-settings VerilogEval run: {one_run_h:.1f} h')
+        print(f'  whole queue_4b.sh (9 runs): {total_h:.1f} h' + (f'  ~ {total_h * a.price:.0f} at {a.price}/h' if a.price else ''))
+        for name, w in QUEUE_4B.items():
+            print(f'    run {name}: {one_run_h * w:.1f} h')
+
+
+if __name__ == '__main__':
+    main()
