@@ -2,7 +2,7 @@
 
 Grades every reference design as its own candidate and lists the ones that fail
 their own testbench; fails if any wrong candidate passes. Run: python3 check_graders.py
-Known with iverilog 13 (2026-12): Prob099_m2014_q6c (its testbench checks ports Y2/Y4,
+Measured with iverilog 13 (2026-12); setup.sh installs 13. Known failures: Prob099_m2014_q6c (its testbench checks ports Y2/Y4,
 the spec and reference have Y1/Y3), radix2_div, ring_counter, clkgenerator.
 Set VEV2_TESTS if the VerilogEval dataset is not at ../../data/verilog-eval/dataset_spec-to-rtl.
 """
@@ -66,7 +66,7 @@ def main():
         print(f'GRADER BUG: wrong candidates passed: {broken}')
     elif too_few:
         print(f'STOP: only {n_vev2}/156 VerilogEval and {n_rtllm}/50 RTLLM references pass (expected 155 and 47). '
-              'Check `iverilog -V` (needs 12) before running anything.')
+              'Check that `iverilog -V` says version 13 before running anything.')
     else:
         print('OK: graders behave as expected')
     return 1 if broken or too_few else 0
