@@ -16,9 +16,10 @@ rented machine.
 
 **A2. Code on GitHub.** Already pushed to branch `v1` of `100NewTon/ChipMATE_v2`. If you change
 anything later, `git push` from `~/ChipMATE_v2` before cloning on the GPU machine.
-If the GitHub repo is private, the GPU machine needs a GitHub personal access token to clone it
-(GitHub → Settings → Developer settings → Personal access tokens, "Contents: read" on this repo);
-paste it when `git clone` asks for a password.
+The repo is **private**, so the GPU machine needs a GitHub personal access token to clone it:
+GitHub → Settings → Developer settings → Personal access tokens → Fine-grained tokens → access to
+`ChipMATE_v2` only, permission "Contents: Read-only". When `git clone` asks, give your GitHub
+username and paste the token as the password.
 
 **A3. SSH key** (you do not have one yet). The GPU provider asks for the public key.
 
@@ -32,7 +33,9 @@ cat ~/.ssh/id_ed25519.pub                       # paste this into the provider's
 
 - **GPU:** 1 × A100 **80 GB** (both 4B agents run on it; the 9B pair also fits later).
 - **CPU / RAM / disk:** at least 16 vCPUs, 64 GB RAM, 150 GB disk. The CPU runs every iverilog check.
-- **Image:** Ubuntu 22.04 or 24.04 with a recent NVIDIA driver (the newest "CUDA 12" or "PyTorch" base image the provider offers).
+- **Driver: CUDA 13.0 or newer** (NVIDIA driver 580+). Current vLLM needs it. Most providers let you filter
+  the listings by CUDA version; setup.sh checks this first and stops in seconds if the driver is too old.
+- **Image:** Ubuntu 22.04 or 24.04 (any plain Ubuntu or "PyTorch" base image; setup.sh installs its own Python).
 - On-demand is safest. A cheaper interruptible/spot machine also works, because every run resumes where it stopped, but you will have to restart it by hand.
 - Note the hourly price; you pass it to the smoke test.
 
@@ -48,7 +51,7 @@ git clone -b v1 https://github.com/100NewTon/ChipMATE_v2.git
 cd ChipMATE_v2
 ```
 
-**C2. Setup** (~15–25 min): system packages, iverilog 12, vLLM, model download, grader check.
+**C2. Setup** (~20–30 min): driver check, system packages, iverilog 13, Python 3.12 + vLLM, grader check, model download.
 
 GPU:
 ```bash
@@ -121,11 +124,11 @@ bash ChipMATE/paper_repro/queue_9b.sh 2>&1 | tee queue_9b.log
 | Symptom | Fix |
 |---|---|
 | Download fails with 401/403 or GatedRepoError | Access not granted for that model or wrong token: redo A1. |
-| vLLM log: architecture `Qwen3_5ForConditionalGeneration` not supported | `~/venv/bin/pip install -U vllm`; if still unsupported, the nightly: `~/venv/bin/pip install -U vllm --pre --extra-index-url https://wheels.vllm.ai/nightly` |
-| vLLM log: CUDA driver too old / no kernel image | Rent with a newer image (newer NVIDIA driver). |
+| vLLM log: architecture `Qwen3_5ForConditionalGeneration` not supported | `~/.local/bin/uv pip install --python ~/venv/bin/python -U vllm`; if still unsupported, add `--pre --extra-index-url https://wheels.vllm.ai/nightly` |
+| setup.sh: `the driver supports CUDA 12.x` | Destroy the machine and rent one listed with CUDA 13.0+. |
 | vLLM log: out of memory at start | `GPU_UTIL=0.40 MAX_MODEL_LEN=12288 bash .../start_servers.sh 4B` |
 | vLLM log: error in GDN / linear-attention prefill | `EXTRA_VLLM_ARGS="--gdn-prefill-backend triton" bash .../start_servers.sh 4B` (the authors used this flag) |
-| `STOP: only N/156 VerilogEval ... references pass` | `iverilog -V` must say version 12. Re-run setup.sh. |
+| `STOP: only N/156 VerilogEval ... references pass` | `iverilog -V` must say version 13. Re-run setup.sh. |
 
 ## What each run measures (queue_4b.sh)
 
