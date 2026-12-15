@@ -18,19 +18,19 @@ INPUT=$RW OUT_DIR=runs/4b_paper                                   python3 vev2/v
 # 2. Verilog agent alone (1 candidate, 1 turn: the Python agent cannot affect the output)
 INPUT=$RW OUT_DIR=runs/4b_vonly       N_INNER=1 MAX_TURNS=1        python3 vev2/vev2_framework.py
 # 3. RTLLM v2 (skipped if the input file has not been built)
-if [ -f "$RTLLM" ]; then
-  INPUT=$RTLLM OUT_DIR=runs/4b_rtllm                               python3 rtllm/rtllm_framework.py
-else
-  echo "SKIP RTLLM: $RTLLM not found"
-fi
+# if [ -f "$RTLLM" ]; then
+#   INPUT=$RTLLM OUT_DIR=runs/4b_rtllm                               python3 rtllm/rtllm_framework.py
+# else
+#   echo "SKIP RTLLM: $RTLLM not found"
+# fi
 # 4. Original (not reworded) specs: memorization check
 INPUT=$OG OUT_DIR=runs/4b_paper_origspec                          python3 vev2/vev2_framework.py
 # 5. Without the keep-only-improvements rule
-CHIPMATE_NO_BACKTRACK=1 INPUT=$RW OUT_DIR=runs/4b_nobacktrack     python3 vev2/vev2_framework.py
+# CHIPMATE_NO_BACKTRACK=1 INPUT=$RW OUT_DIR=runs/4b_nobacktrack     python3 vev2/vev2_framework.py
 # 6. Best-of-3 selection, no feedback rounds
 INPUT=$RW OUT_DIR=runs/4b_n3t1        MAX_TURNS=1                  python3 vev2/vev2_framework.py
 # 7-8. N x T sweep points (cut these first if over budget)
-INPUT=$RW OUT_DIR=runs/4b_n5t3        N_INNER=5                    python3 vev2/vev2_framework.py
-INPUT=$RW OUT_DIR=runs/4b_n3t5        MAX_TURNS=5                  python3 vev2/vev2_framework.py
+# INPUT=$RW OUT_DIR=runs/4b_n5t3        N_INNER=5                    python3 vev2/vev2_framework.py
+# INPUT=$RW OUT_DIR=runs/4b_n3t5        MAX_TURNS=5                  python3 vev2/vev2_framework.py
 # 9. Repo's own settings (paper_repro README protocol)
-INPUT=$RW OUT_DIR=runs/4b_repo        N_INNER=5 NUM_VERIFY_TESTS=30 N_SAMPLES=5 python3 vev2/vev2_framework.py
+# INPUT=$RW OUT_DIR=runs/4b_repo        N_INNER=5 NUM_VERIFY_TESTS=30 N_SAMPLES=5 python3 vev2/vev2_framework.py

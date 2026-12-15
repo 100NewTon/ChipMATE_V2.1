@@ -7,8 +7,9 @@ import argparse, collections, json, math, os
 
 # Cost of each queue_4b.sh run relative to one paper-settings VerilogEval run (156 problems x 10
 # samples, n=3, t=3). Rough: assumes cost grows with samples x candidates x turns actually used.
-QUEUE_4B = {'1 paper': 1, '2 vonly (n1 t1)': 0.15, '3 rtllm (50 problems)': 50 / 156, '4 origspec': 1,
-            '5 nobacktrack': 1, '6 n3t1': 0.4, '7 n5t3': 5 / 3, '8 n3t5': 1.3, '9 repo (n5, 5 samples)': 0.85}
+# Core-only plan: runs 3, 5, 7, 8, 9 are commented out in queue_4b.sh. Weights if restored: rtllm 50/156,
+# nobacktrack 1, n5t3 5/3, n3t5 1.3, repo 0.85.
+QUEUE_4B = {'1 paper': 1, '2 vonly (n1 t1)': 0.15, '4 origspec': 1, '6 n3t1': 0.4}
 
 
 def main():
@@ -57,7 +58,7 @@ def main():
         total_h = one_run_h * sum(QUEUE_4B.values())
         print(f'\nestimate (rough; from {n} jobs in {a.elapsed / 60:.1f} min at PARALLEL={a.parallel}):')
         print(f'  one paper-settings VerilogEval run: {one_run_h:.1f} h')
-        print(f'  whole queue_4b.sh (9 runs): {total_h:.1f} h' + (f'  ~ {total_h * a.price:.0f} at {a.price}/h' if a.price else ''))
+        print(f'  whole queue_4b.sh ({len(QUEUE_4B)} runs): {total_h:.1f} h' + (f'  ~ {total_h * a.price:.0f} at {a.price}/h' if a.price else ''))
         for name, w in QUEUE_4B.items():
             print(f'    run {name}: {one_run_h * w:.1f} h')
 
