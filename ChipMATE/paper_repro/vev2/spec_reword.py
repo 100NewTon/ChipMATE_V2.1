@@ -21,6 +21,9 @@ maintainer would do — same spec, clearer wording.
 import json, os, re, sys
 
 
+# Not after a hyphen: the active-low rules below produce "low-asserted", which must stay as is.
+ASSERTED = r'(?<!-)\basserted\b'
+
 SUBS = [
     # Reset semantics
     (r'\bactive low asynchronous\b', 'low-asserted (active when low) and asynchronous'),
@@ -29,9 +32,10 @@ SUBS = [
     (r'\bAsynchronous reset signal, active low\b', 'Asynchronous reset that is asserted when low'),
     (r'\basserted \(go high\)\b', 'set high'),
     (r'\bgoes high\b', 'is driven to logic 1'),
-    (r'\basserted\b', 'set high'),
-    (r'\bde-asserted\b', 'cleared'),
-    (r'\bdeasserted\b', 'cleared'),
+    # Before ASSERTED, which would otherwise turn these into "de-set high".
+    (r'\bde-asserted\b', 'released'),
+    (r'\bdeasserted\b', 'released'),
+    (ASSERTED, 'set high'),
     (r'\bshould reset\b', 'must clear'),
     (r'\bclear (the [a-zA-Z]+ counter) to 0\b', r'set \1 to all-zero'),
     (r'\breset to 0\b', 'cleared to all-zero'),
@@ -78,8 +82,12 @@ CLOSING = ("\n\n---\n\nNote: the above describes the complete module behavior. "
 
 
 def reword(text):
+    # "set high" inverts the meaning for an active-low signal, so such specs get a polarity-neutral word.
+    active_low = re.search(r'active[ -]low', text, re.I)
     out = text
     for pat, rep in SUBS:
+        if pat == ASSERTED and active_low:
+            rep = 'active'
         out = re.sub(pat, rep, out)
     # Add closing
     out = out.rstrip() + CLOSING
@@ -96,6 +104,7 @@ def main():
     with open(OUTPUT, 'w') as f:
         for r in rows:
             new_q = reword(r['question'])
+            assert not re.search(r'\w-set high', new_q), f"{r['task_id']}: a rule rewrote another rule's output"
             if new_q != r['question']:
                 n_changed += 1
                 total_diff += abs(len(new_q) - len(r['question']))
