@@ -19,7 +19,7 @@ from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional
 
 from .backends import Backend
-from .cross_verify import cross_verify
+from .cross_verify import behaviour_vote, compile_error, cross_verify
 from .feedback import format_p_feedback, format_v_feedback
 from .prompts import (
     build_p_prompt,
@@ -38,6 +38,10 @@ DEFAULT_SEED: int = 42
 MAX_TOKENS: int = int(os.environ.get("CHIPMATE_MAX_TOKENS", 4096))
 # Memory arm: off (default, prompts byte-identical to the baseline runs) | library | library_verified
 MEMORY = os.environ.get("CHIPMATE_MEMORY", "off")
+# Final pick by behavioural majority over every candidate of every turn (off = paper's best pair).
+VOTE = bool(os.environ.get("CHIPMATE_VOTE"))
+# One repair call per Verilog candidate that does not compile, fed the iverilog error.
+COMPILE_REPAIR = bool(os.environ.get("CHIPMATE_COMPILE_REPAIR"))
 _LIBRARY = None
 _LIBRARY_LOCK = threading.Lock()
 
@@ -67,6 +71,7 @@ class TurnLog:
     p_lens: List[int]
     best_v_so_far: str = ""
     best_mr_so_far: float = -1.0
+    v_repaired: int = 0         # candidates that failed to compile and were replaced by a repair
 
 
 @dataclass
@@ -156,8 +161,10 @@ def run_problem(
     }
 
     lib_block = _library_block(question) if MEMORY.startswith("library") else ""
+    all_v: List[str] = []  # every extracted candidate of every turn, for the final vote
+    all_p: List[str] = []
     for turn in range(max_turns):
-        mem = lib_block if turn == 0 else ""
+        mem =lib_block if turn == 0 else ""
         v_prompt = build_v_prompt(
             question, turn,
             v_history=[state["v_carry"]] if state["v_carry"] else [],
@@ -180,6 +187,23 @@ def run_problem(
 
         v_codes = [extract_verilog(t or "") or _INVALID_V for t in v_outs]
         p_codes = [extract_python(t or "") or _INVALID_P for t in p_outs]
+
+        repaired = 0
+        if COMPILE_REPAIR:
+            with ThreadPoolExecutor(max_workers=n) as pool:
+                errs = list(pool.map(compile_error, v_codes))
+                fixes = {i: pool.submit(v_backend.generate,
+                                        build_v_prompt(question, 1, [v_codes[i]],
+                                                       f"Your Verilog failed to compile:\n{e}"),
+                                        1, temperature, MAX_TOKENS)
+                         for i, e in enumerate(errs) if e and v_codes[i] != _INVALID_V}
+                for i, f in fixes.items():
+                    fixed = extract_verilog(f.result()[0] or "")
+                    if fixed:  # kept even if still broken: the vote and cross-verify skip it
+                        v_codes[i] = fixed
+                        repaired += 1
+        all_v += [c for c in v_codes if c != _INVALID_V]
+        all_p += [c for c in p_codes if c != _INVALID_P]
 
         with ThreadPoolExecutor(max_workers=n) as vpool:
             futs = {
@@ -223,6 +247,7 @@ def run_problem(
             p_lens=[len(c) for c in p_codes],
             best_v_so_far=state["best_v"],
             best_mr_so_far=state["best_match_rate"],
+            v_repaired=repaired,
         )
         state["turn_logs"].append(turn_log)
 
@@ -238,6 +263,11 @@ def run_problem(
     else:
         verilog = state["best_v"] or state["v_carry"] or ""
         python = state["best_p"] or state["p_carry"] or ""
+    if VOTE and all_v:
+        pick = behaviour_vote(ref_sv, all_v, all_p, seed=seed)
+        if pick:  # None when no candidate simulates: keep the paper's pick
+            verilog = all_v[pick[0]]
+            python = all_p[pick[1]] if pick[1] is not None else python
     return MultiAgentResult(
         task_id=task_id,
         verilog=verilog,

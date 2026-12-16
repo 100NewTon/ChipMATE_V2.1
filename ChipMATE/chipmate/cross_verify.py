@@ -295,6 +295,52 @@ def simulate_python(dut_py, inputs, outputs, stimuli, has_clk, resets, timeout=3
         return None, "py_no_results"
 
 
+def compile_error(dut_sv, timeout=30):
+    """iverilog error text for a lone DUT, or None if it compiles."""
+    with tempfile.TemporaryDirectory() as td:
+        f = Path(td) / "dut.sv"
+        f.write_text(normalize_module_name(dut_sv))
+        try:
+            cp = subprocess.run(["iverilog", "-g2012", "-o", str(Path(td) / "a.out"), str(f)],
+                                capture_output=True, text=True, timeout=timeout, errors='replace')
+        except subprocess.TimeoutExpired:
+            return "iverilog timed out"
+        return None if cp.returncode == 0 else (cp.stdout + cp.stderr).replace(str(f), "dut.sv").strip()[:1500]
+
+
+def behaviour_vote(ref_sv, v_codes, p_codes, num_tests=300, seed=7):
+    """Pick the Verilog whose simulated behaviour the most candidates share.
+
+    Every V and every P runs on the same stimuli; V's with identical outputs
+    form one group. A group's score is its V count plus the number of P's that
+    produce exactly its outputs. Returns (v_index, p_index or None, score), or
+    None if no V simulates.
+    """
+    inputs, outputs = parse_ports(ref_sv)
+    has_clk = any(n.lower() == 'clk' for n, _ in inputs)
+    resets = [(n, w, is_active_low(n)) for n, w in inputs if is_reset(n) and n.lower() != 'clk']
+    stimuli = gen_stimuli(inputs, num_tests, seed)
+
+    def sig(sim, code):
+        out, err = sim(code, inputs, outputs, stimuli, has_clk, resets)
+        return None if err else json.dumps(out, sort_keys=True)
+
+    # Identical code gives identical output, so each distinct text is simulated once.
+    v_sig = {c: sig(simulate_verilog, normalize_module_name(c)) for c in set(v_codes)}
+    p_sig = {c: sig(simulate_python, c) for c in set(p_codes)}
+    groups = {}  # signature -> V indices
+    for i, c in enumerate(v_codes):
+        if v_sig[c] is not None:
+            groups.setdefault(v_sig[c], []).append(i)
+    if not groups:
+        return None
+    p_hits = [p_sig[c] for c in p_codes]
+    # Ties go to the group with more V's, then to the earliest candidate.
+    best = max(groups, key=lambda s: (len(groups[s]) + p_hits.count(s), len(groups[s]), -groups[s][0]))
+    p_idx = next((j for j, s in enumerate(p_hits) if s == best), None)
+    return groups[best][0], p_idx, len(groups[best]) + p_hits.count(best)
+
+
 def cross_verify(ref_sv, dut_sv, dut_py, num_tests=30, seed=42):
     """Run dut_sv and dut_py on identical random stimuli and compare outputs.
 
