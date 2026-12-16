@@ -1,14 +1,14 @@
-thresholds: spec ROUGE-L > 0.5 or code Jaccard > 0.8 against VerilogEval v2 (156 problems, original + reworded specs)
+thresholds: spec ROUGE-L > 0.5 or code Jaccard > 0.8 or >= 3 distinctive port names against VerilogEval v2 (156 problems, original + reworded specs)
 source                  loaded    kept  drop reasons
-vericoder_rtlcoder       12351   11590  {'duplicate_spec': 5, 'reference_compile_fail': 658, 'reference_mismatch': 16, 'spec_close_to_verilogeval': 36, 'code_close_to_verilogeval': 46}
-verithoughts             20138   19280  {'reference_compile_fail': 813, 'code_close_to_verilogeval': 42, 'spec_close_to_verilogeval': 3}
+vericoder_rtlcoder       12351   10900  {'manual_verilogeval_match': 669, 'duplicate_spec': 5, 'reference_compile_fail': 658, 'reference_mismatch': 16, 'ports_match_verilogeval': 91, 'spec_close_to_verilogeval': 36, 'code_close_to_verilogeval': 46}
+verithoughts             20138   18833  {'reference_compile_fail': 813, 'ports_match_verilogeval': 155, 'manual_verilogeval_match': 354, 'code_close_to_verilogeval': 42, 'spec_close_to_verilogeval': 3}
 chipbench_gen               45      38  {'reference_compile_fail': 7}
 chipbench_refmodel         100      97  {'reference_compile_fail': 3}
 rtllm_v2                    50      47  {'reference_mismatch': 3}
-pyhdl_eval                 168     153  {'spec_close_to_verilogeval': 15}
-total                    32852   31205
-tiers in kept: {'verified': 11648, 'compiles': 19404, 'no_reference': 153}
-check kinds in kept: {('vericoder_rtlcoder', 'pass'): 11566, ('vericoder_rtlcoder', 'compiles'): 24, ('verithoughts', 'compiles'): 19280, ('chipbench_gen', 'pass'): 35, ('chipbench_gen', 'compiles'): 3, ('chipbench_refmodel', 'compiles'): 97, ('rtllm_v2', 'pass'): 47, ('pyhdl_eval', 'no_reference'): 153}
+pyhdl_eval                 168     148  {'spec_close_to_verilogeval': 15, 'manual_verilogeval_match': 7}
+total                    32852   30063
+tiers in kept: {'verified': 10959, 'compiles': 18956, 'no_reference': 148}
+check kinds in kept: {('vericoder_rtlcoder', 'pass'): 10877, ('vericoder_rtlcoder', 'compiles'): 23, ('verithoughts', 'compiles'): 18833, ('chipbench_gen', 'pass'): 35, ('chipbench_gen', 'compiles'): 3, ('chipbench_refmodel', 'compiles'): 97, ('rtllm_v2', 'pass'): 47, ('pyhdl_eval', 'no_reference'): 148}
 closest dropped items (id -> VerilogEval problem):
   vericoder_rtlcoder/807 -> spec 0.0 None | code 0.917 Prob052_gates100
   vericoder_rtlcoder/2195 -> spec 0.0 None | code 0.905 Prob018_mux256to1
@@ -41,3 +41,5 @@ closest KEPT items (just under the thresholds; check these by eye):
   verithoughts/15532 -> spec 0.0 None | code 0.8 Prob067_countslow
   verithoughts/17622 -> spec 0.0 None | code 0.8 Prob067_countslow
   verithoughts/19110 -> spec 0.0 None | code 0.8 Prob057_kmap2
+dropped by port names, per VerilogEval problem: {'Prob087_gates': 146, 'Prob039_always_if': 49, 'Prob044_vectorgates': 41, 'Prob106_always_nolatches': 4, 'Prob155_lemmings4': 2, 'Prob149_ece241_2013_q4': 2, 'Prob094_gatesv': 1, 'Prob151_review2015_fsm': 1}
+dropped by hand review (manual_leaks.txt), per VerilogEval problem: {'Prob015_vector1': 108, 'Prob039_always_if': 108, 'Prob076_always_case': 101, 'Prob045_edgedetect2': 81, 'Prob018_mux256to1': 69, 'Prob034_dff8': 57, 'Prob078_dualedge': 56, 'Prob068_countbcd': 50, 'Prob105_rotate100': 43, 'Prob112_always_case2': 37, 'Prob067_countslow': 36, 'Prob023_vector100r': 33, 'Prob032_vector0': 29, 'Prob009_popcount3': 25, 'Prob037_review2015_count1k': 24, 'Prob033_ece241_2014_q1c': 17, 'Prob054_edgedetect': 16, 'Prob071_always_casez': 16, 'Prob055_conditional': 15, 'Prob004_vector2': 11, 'Prob030_popcount255': 11, 'Prob025_reduction': 9, 'Prob006_vectorr': 9, 'Prob059_wire4': 8, 'Prob082_lfsr32': 8, 'Prob058_alwaysblock2': 7, 'Prob073_dff16e': 6, 'Prob044_vectorgates': 6, 'Prob052_gates100': 5, 'Prob079_fsm3onehot': 5, 'Prob098_circuit7': 3, 'Prob002_m2014_q4i': 2, 'Prob127_lemmings1': 2, 'Prob128_fsm_ps2': 2, 'Prob077_wire_decl': 1, 'Prob141_count_clock': 1, 'Prob016_m2014_q4j': 1, 'Prob049_m2014_q4b': 1, 'Prob022_mux2to1': 1, 'Prob115_shift18': 1, 'Prob135_m2014_q6b': 1, 'Prob088_ece241_2014_q5b': 1, 'Prob092_gatesv100': 1, 'Prob085_shift4': 1, 'Prob095_review2015_fsmshift': 1, 'Prob143_fsm_onehot': 1, 'Prob106_always_nolatches': 1, 'Prob136_m2014_q6': 1, 'Prob097_mux9to1v': 1}

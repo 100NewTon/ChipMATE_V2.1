@@ -1,0 +1,63 @@
+# Hand-reviewed VerilogEval leaks (2026-12-16): top BM25 + code-Jaccard neighbours of all 156 problems were read by hand.
+# Format: <VerilogEval task>|<case-insensitive regex over the item's spec>, or <task>|ID:<item id> for a single item.
+# Each pattern is HDLBits wording that RTLCoder/VeriThoughts kept when paraphrasing (e.g. 'reverse the byte ordering of a 4-byte word').
+Prob002_m2014_q4i|drive [01] \(or logic (low|high)\)
+Prob004_vector2|revers\w* the byte order\w* of a 4-byte word|byte swapping on a 32-bit input vector
+Prob006_vectorr|revers\w* the bit order\w* of an 8-bit
+Prob009_popcount3|population count
+Prob015_vector1|half-word
+Prob016_m2014_q4j|should include the overflow bit
+Prob018_mux256to1|256-to-1|1024-bit input vector
+Prob022_mux2to1|sel=0+[,;:]? choose a
+Prob023_vector100r|revers\w* the (bit|byte) order
+Prob025_reduction|parity bit (of|for) an 8-bit byte
+Prob030_popcount255|255-bit input
+Prob015_vector1|split\w* (a|an|the|its) 16-bit input
+Prob032_vector0|three separate 1-bit outputs
+Prob033_ece241_2014_q1c|two 8-bit 2's complement numbers
+Prob034_dff8|\b(8|eight) D flip-flops
+Prob037_review2015_count1k|counts? (from )?\d+ (through|to) \d+, inclusive|inclusive, with a period of
+Prob039_always_if|\bsel_b[12]\b
+Prob044_vectorgates|(bitwise|logical)-(OR|AND|XOR) of the two vectors|\((NOT)\) of both vectors
+Prob045_edgedetect2|detect any edge|\banyedge\b
+Prob049_m2014_q4b|asynchronous reset "ar"
+Prob052_gates100|100 inputs, 'in\[99:0\]'|\d+-input AND gate, a \d+-input OR gate
+Prob054_edgedetect|changes? from [01] (in one clock cycle )?to [01] (the next|in (one|consecutive) clock cycles?)|transitions from 1 to 0 in a 32-bit|transitions of a 32-bit input vector
+Prob055_conditional|minimum (of|among) (the )?four (unsigned )?8-bit
+Prob058_alwaysblock2|assign statement and a combinational always block
+Prob059_wire4|behave like (a \d-to-\d )?wires?|connect three input ports to four output ports
+Prob067_countslow|\bslowena\b
+Prob068_countbcd|4-digit BCD|ones digit, q\[7:4\] is the tens
+Prob071_always_casez|priority encoder for (an )?8-bit inputs?|first \(least significant\) bit|position of the first 1-bit
+Prob073_dff16e|\bbyteena\b
+Prob075_counter_2bc|\btrain_(valid|taken)\b
+Prob076_always_case|\b6-to-1 multiplexer
+Prob077_wire_decl|Create two intermediate wires
+Prob078_dualedge|dual-edge triggered flip-flop
+Prob081_7458|\b74(58|20)\b
+Prob082_lfsr32|Galois LFSR|\bgalois_lfsr\b|32-bit Galois
+Prob084_ece241_2013_q12|8x1 memory
+Prob079_fsm3onehot|by inspection assuming a one-hot encoding
+Prob099_m2014_q6c|next-state signals Y\d|\bY2 and Y4\b
+Prob098_circuit7|(given|the) simulation waveforms
+Prob143_fsm_onehot|S0 through S9
+Prob141_count_clock|fast-running clock
+Prob088_ece241_2014_q5b|2's complementer
+Prob092_gatesv100|\bout_(both|any|different)\b
+Prob095_review2015_fsmshift|\bshift_ena\b
+Prob096_review2015_fsmseq|sequence 1101\b|\bstart_shifting\b
+Prob097_mux9to1v|9-to-1 multiplexer
+Prob085_shift4|ID:verithoughts/4255
+Prob105_rotate100|100-bit (left/right )?rotat|rotat\w* (on |the bits of )?(a )?100-bit|left/right enable
+Prob108_rule90|\bRule ?(90|110)\b|cellular automat
+Prob112_always_case2|if none of the input bits are high|has 256 possible combinations
+Prob115_shift18|selected by \W?amount\W
+Prob118_history_shift|\bpredict_(valid|taken|history)\b|\btrain_mispredicted\b|global history shift register
+Prob114_bugs_case|8'h45, 8'h16|keyboard scancodes for keys
+Prob106_always_nolatches|arrow keys|scancodes? from a PS/2 keyboard
+Prob135_m2014_q6b|(six|6) states \(A, B, C, D, E, F\)
+Prob128_fsm_ps2|PS/2 mouse|three byte message
+Prob127_lemmings1|\bLemmings?\b|\bbump_(left|right)\b|\bwalk_(left|right)\b
+Prob133_2014_q3fsm|remains in state A as long as s
+Prob136_m2014_q6|ID:verithoughts/7981
+Prob054_edgedetect|the cycle after a [01] to [01] transition

@@ -16,3 +16,7 @@ Evaluation is VerilogEval v2 only; nothing here comes from VerilogEval or HDLBit
   - RTLLM v2 comes from `ChipMATE/examples/rtllm_v2.jsonl`.
 
 Licenses: VeriThoughts and PyHDL-Eval MIT; ChipBench and RTLLM per their repos; VeriCoder states none (fine for research, unclear for redistribution).
+
+## Committed snapshot
+
+`memory_dataset.jsonl.gz`, `dev.jsonl.gz` and `dropped.jsonl.gz` hold the build from 2026-12-16: port rule plus hand-review decontamination, 30,063 items kept. Decompress with `gunzip -k`. The function-equivalence check (`function_match.py`) was still running at that point, so a few copied K-map or truth-table items may still be in it.

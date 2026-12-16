@@ -13,6 +13,7 @@ reported alongside the paper.
 from __future__ import annotations
 
 import os
+import threading
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional
@@ -35,6 +36,21 @@ DEFAULT_TEMPERATURE: float = 0.6
 DEFAULT_SEED: int = 42
 # Per-response output cap. 4096 is the backends' built-in default; raise it if answers get cut off.
 MAX_TOKENS: int = int(os.environ.get("CHIPMATE_MAX_TOKENS", 4096))
+# Memory arm: off (default, prompts byte-identical to the baseline runs) | library | library_verified
+MEMORY = os.environ.get("CHIPMATE_MEMORY", "off")
+_LIBRARY = None
+_LIBRARY_LOCK = threading.Lock()
+
+
+def _library_block(question: str) -> str:
+    global _LIBRARY
+    with _LIBRARY_LOCK:  # ~30 s build, once per process; frozen, so job order can't change results
+        if _LIBRARY is None:
+            from .memory import Library
+            tiers = ("verified",) if MEMORY == "library_verified" else ("verified", "compiles")
+            _LIBRARY = Library(os.environ["CHIPMATE_LIBRARY"], tiers=tiers)
+    return _LIBRARY.block(question, float(os.environ.get("CHIPMATE_LIB_MIN_SCORE", 0)),
+                          int(os.environ.get("CHIPMATE_LIB_CAP", 1500)))
 
 _INVALID_V = "We can not extract the Verilog code in the output."
 _INVALID_P = "We can not extract the Python code in the output."
@@ -139,16 +155,20 @@ def run_problem(
         "turn_logs": [],
     }
 
+    lib_block = _library_block(question) if MEMORY.startswith("library") else ""
     for turn in range(max_turns):
+        mem = lib_block if turn == 0 else ""
         v_prompt = build_v_prompt(
             question, turn,
             v_history=[state["v_carry"]] if state["v_carry"] else [],
             v_error=state["v_err_carry"],
+            memory=mem,
         )
         p_prompt = build_p_prompt(
             question, turn,
             p_history=[state["p_carry"]] if state["p_carry"] else [],
             p_error=state["p_err_carry"],
+            memory=mem,
         )
 
         # n V's and n P's drawn in parallel; pair index-wise into n candidates.

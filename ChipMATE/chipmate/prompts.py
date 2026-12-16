@@ -14,6 +14,7 @@ V_PROMPT_TEMPLATE = (
     "Question:\n{question}\n\n"
     "{previous_code}"
     "{previous_error_log}"
+    "{memory_block}"
     "{refine_instr}"
     "Answer:\n"
 )
@@ -49,12 +50,13 @@ class TopModule:
     "Question:\n{question}\n\n"
     "{previous_code}"
     "{previous_error_log}"
+    "{memory_block}"
     "{refine_instr}"
     "Answer:\n"
 )
 
 
-def build_v_prompt(question, turn_idx, v_history, v_error):
+def build_v_prompt(question, turn_idx, v_history, v_error, memory="", neutral=False):
     previous_code = ""
     if turn_idx > 0 and v_history:
         valid = [h for h in v_history if h and not h.startswith("We can not extract")]
@@ -69,7 +71,9 @@ def build_v_prompt(question, turn_idx, v_history, v_error):
             previous_code = "Your previous Verilog attempts:\n" + "\n\n".join(parts) + "\n\n"
     previous_error_log = ""
     if turn_idx > 0 and v_error:
-        err = v_error if len(v_error) <= 2000 else v_error[:2000] + "\n...(truncated)..."
+        # neutral: memory takes its chars from the error-log budget, so prompt length stays fixed
+        cap = max(2000 - len(memory), 300) if neutral else 2000
+        err = v_error if len(v_error) <= cap else v_error[:cap] + "\n...(truncated)..."
         previous_error_log = f"Previous verification error:\n{err}\n\n"
     refine = ("Please refine your Verilog code to improve correctness and quality. "
               "You MUST output the complete module code in ```verilog``` blocks.\n\n") if turn_idx > 0 else ""
@@ -78,11 +82,12 @@ def build_v_prompt(question, turn_idx, v_history, v_error):
         maybe_even_if=", even if no changes are needed" if turn_idx > 0 else "",
         previous_code=previous_code,
         previous_error_log=previous_error_log,
+        memory_block=memory,
         refine_instr=refine,
     )
 
 
-def build_p_prompt(question, turn_idx, p_history, p_error):
+def build_p_prompt(question, turn_idx, p_history, p_error, memory="", neutral=False):
     previous_code = ""
     if turn_idx > 0 and p_history:
         valid = [h for h in p_history if h and not h.startswith("We can not extract")]
@@ -97,7 +102,9 @@ def build_p_prompt(question, turn_idx, p_history, p_error):
             previous_code = "Your previous Python attempts:\n" + "\n\n".join(parts) + "\n\n"
     previous_error_log = ""
     if turn_idx > 0 and p_error:
-        err = p_error if len(p_error) <= 2000 else p_error[:2000] + "\n...(truncated)..."
+        # neutral: memory takes its chars from the error-log budget, so prompt length stays fixed
+        cap = max(2000 - len(memory), 300) if neutral else 2000
+        err = p_error if len(p_error) <= cap else p_error[:cap] + "\n...(truncated)..."
         previous_error_log = f"Previous verification error:\n{err}\n\n"
     refine = ("Please refine your Python code based on the mismatch feedback above. "
               "Output complete class TopModule in ```python``` blocks.\n\n") if turn_idx > 0 else ""
@@ -105,6 +112,7 @@ def build_p_prompt(question, turn_idx, p_history, p_error):
         question=question,
         previous_code=previous_code,
         previous_error_log=previous_error_log,
+        memory_block=memory,
         refine_instr=refine,
     )
 

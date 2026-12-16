@@ -22,6 +22,12 @@ RAW = os.path.join(REPO, 'data', 'memory_src', 'raw')
 OUT = os.path.join(REPO, 'data', 'memory_src')
 EX = os.path.join(REPO, 'ChipMATE', 'examples')
 SPEC_ROUGE, CODE_JACCARD = 0.5, 0.8
+# Paraphrased HDLBits items (e.g. a reworded Lemmings FSM) pass both thresholds but keep the original port names.
+PORT_SHARED = 3                    # drop if >= this many distinctive port names match one VerilogEval problem
+PORT_MAX_VE_PROBLEMS = 4           # a name used by more VerilogEval problems is generic (clk, areset, ...)
+MANUAL = [l.rstrip('\n').split('|', 1) for l in open(os.path.join(HERE, 'manual_leaks.txt'))
+          if l.strip() and not l.startswith('#')]
+PORT_GENERIC = re.compile(r'(data|in|out|sel|din|dout|en|q|d|x|y|z|a|b|c|s)_?\d*|sum|cin|cout|carry')
 # Grader check found these RTLLM references failing their own testbench.
 RTLLM_BAD_REFS = {'radix2_div', 'ring_counter', 'clkgenerator'}
 
@@ -39,6 +45,21 @@ def words(s):
 def code_tokens(s):
     s = re.sub(r'/\*[\s\S]*?\*/', '', re.sub(r'//[^\n]*', '', s))
     return set(re.findall(r"[A-Za-z_][A-Za-z0-9_$]*|\d+'[sS]?[bBhHdDoO][0-9a-fA-FxXzZ_]+|\d+|[^\sA-Za-z0-9_]", s))
+
+
+def port_names(sv):
+    hdr = re.search(r'module\s+\w+\s*(?:#\s*\(.*?\))?\s*\((.*?)\)\s*;', sv, re.S)
+    names = set(re.findall(r'[A-Za-z_]\w*', hdr.group(1))) if hdr else set()
+    names |= set(re.findall(r'\b(?:input|output|inout)\b[^;)]*?([A-Za-z_]\w*)\s*[,;)]', sv))
+    return names - {'input', 'output', 'inout', 'wire', 'reg', 'logic', 'signed'}
+
+
+def manual_leak(it):
+    """VerilogEval task this item was hand-matched to (manual_leaks.txt), or None."""
+    for tid, p in MANUAL:
+        if (it['id'] == p[3:]) if p.startswith('ID:') else re.search(p, it['spec'], re.I):
+            return tid
+    return None
 
 
 def lcs(a, b):
@@ -162,6 +183,13 @@ def main():
                 q = re.sub(b, ' ', q, flags=re.S)
             w = words(q)
             ve.append((r['task_id'], w, collections.Counter(w), code_tokens(r['ref_sv'])))
+    ve_ports = {}
+    for l in open(f'{EX}/verilogeval_v2.jsonl'):
+        r = json.loads(l)
+        ve_ports[r['task_id']] = port_names(r['ref_sv'])
+    used_by = collections.Counter(p for ps in ve_ports.values() for p in ps)
+    ve_ports = {t: {p for p in ps if used_by[p] <= PORT_MAX_VE_PROBLEMS and len(p) > 2
+                    and not PORT_GENERIC.fullmatch(p)} for t, ps in ve_ports.items()}
 
     def decon(it):
         w = words(it['spec']); cw = collections.Counter(w)
@@ -175,20 +203,28 @@ def main():
                 j = len(ct & vt) / len(ct | vt)
                 if j > best_c[0]:
                     best_c = (j, tid)
-        return best_s, best_c
+        ip = port_names(it['verilog']) if it['verilog'] else set()
+        best_p = max(((len(ip & vp), t) for t, vp in ve_ports.items()), default=(0, None))
+        return best_s, best_c, best_p
 
     with ThreadPoolExecutor(max_workers=os.cpu_count()) as pool:
         sims = list(pool.map(decon, items, chunksize=64))
 
     kept, dropped, seen = [], [], set()
-    for it, (bs, bc) in zip(items, sims):
+    for it, (bs, bc, bp) in zip(items, sims):
         it.update(ve_spec_rouge_l=round(bs[0], 3), ve_spec_nearest=bs[1],
-                  ve_code_jaccard=round(bc[0], 3), ve_code_nearest=bc[1])
+                  ve_code_jaccard=round(bc[0], 3), ve_code_nearest=bc[1],
+                  ve_ports_shared=bp[0], ve_ports_nearest=bp[1] if bp[0] else None)
         reasons = []
         if bs[0] > SPEC_ROUGE:
             reasons.append('spec_close_to_verilogeval')
         if bc[0] > CODE_JACCARD:
             reasons.append('code_close_to_verilogeval')
+        if bp[0] >= PORT_SHARED:
+            reasons.append('ports_match_verilogeval')
+        it['ve_manual_match'] = manual_leak(it)
+        if it['ve_manual_match']:
+            reasons.append('manual_verilogeval_match')
         if it['check'] not in ('pass', 'compiles', 'no_reference'):
             reasons.append(f'reference_{it["check"]}')
         key = ' '.join(words(it['spec']))
@@ -208,7 +244,7 @@ def main():
         for it in dropped:
             f.write(json.dumps(it) + '\n')
 
-    lines = [f'thresholds: spec ROUGE-L > {SPEC_ROUGE} or code Jaccard > {CODE_JACCARD} against VerilogEval v2 (156 problems, original + reworded specs)',
+    lines = [f'thresholds: spec ROUGE-L > {SPEC_ROUGE} or code Jaccard > {CODE_JACCARD} or >= {PORT_SHARED} distinctive port names against VerilogEval v2 (156 problems, original + reworded specs)',
              f'{"source":22s} {"loaded":>7s} {"kept":>7s}  drop reasons']
     by = collections.defaultdict(lambda: [0, 0, collections.Counter()])
     for it in kept:
@@ -229,10 +265,15 @@ def main():
     lines.append('closest KEPT items (just under the thresholds; check these by eye):')
     for i in near[:15]:
         lines.append(f'  {i["id"]} -> spec {i["ve_spec_rouge_l"]} {i["ve_spec_nearest"]} | code {i["ve_code_jaccard"]} {i["ve_code_nearest"]}')
+    pm = collections.Counter(i['ve_ports_nearest'] for i in dropped if 'ports_match_verilogeval' in i['drop_reasons'])
+    lines.append('dropped by port names, per VerilogEval problem: ' + str(dict(pm.most_common())))
+    mm = collections.Counter(i['ve_manual_match'] for i in dropped if 'manual_verilogeval_match' in i['drop_reasons'])
+    lines.append(f'dropped by hand review (manual_leaks.txt), per VerilogEval problem: {dict(mm.most_common())}')
     open(f'{OUT}/report.txt', 'w').write('\n'.join(lines) + '\n')
     print('\n'.join(lines))
 
 
 if __name__ == '__main__':
     assert lcs(list('abcbdab'), list('bdcaba')) == 4  # self-check of the LCS used for ROUGE-L
+    assert port_names('module m(input clk, output reg [1:0] walk_left, aaah);') == {'clk', 'walk_left', 'aaah'}
     main()
