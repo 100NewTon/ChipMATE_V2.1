@@ -35,6 +35,6 @@ INPUT=$RW OUT_DIR=runs/4b_n3t1        MAX_TURNS=1                  python3 vev2/
 # 9. Repo's own settings (paper_repro README protocol)
 # INPUT=$RW OUT_DIR=runs/4b_repo        N_INNER=5 NUM_VERIFY_TESTS=30 N_SAMPLES=5 python3 vev2/vev2_framework.py
 # 10-12. Selection fixes from the run-1/2/4 analysis. One turn, 6 pairs ≈ the paper's ~12 generations per sample.
-# INPUT=$RW OUT_DIR=runs/4b_n6t1_vote        N_INNER=6 MAX_TURNS=1 CHIPMATE_VOTE=1                           python3 vev2/vev2_framework.py
+INPUT=$RW OUT_DIR=runs/4b_n6t1_vote        N_INNER=6 MAX_TURNS=1 CHIPMATE_VOTE=1                           python3 vev2/vev2_framework.py
 INPUT=$RW OUT_DIR=runs/4b_n6t1_vote_repair N_INNER=6 MAX_TURNS=1 CHIPMATE_VOTE=1 CHIPMATE_COMPILE_REPAIR=1 python3 vev2/vev2_framework.py
-# INPUT=$RW OUT_DIR=runs/4b_paper_vote       CHIPMATE_VOTE=1                                                 python3 vev2/vev2_framework.py
+INPUT=$RW OUT_DIR=runs/4b_paper_vote       CHIPMATE_VOTE=1                                                 python3 vev2/vev2_framework.py
