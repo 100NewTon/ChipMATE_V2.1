@@ -2,3 +2,5 @@
 __pycache__/
 .DS_Store
 logs/
+data/memory_src/raw/
+data/memory_src/*.jsonl

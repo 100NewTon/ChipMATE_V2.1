@@ -1,0 +1,43 @@
+thresholds: spec ROUGE-L > 0.5 or code Jaccard > 0.8 against VerilogEval v2 (156 problems, original + reworded specs)
+source                  loaded    kept  drop reasons
+vericoder_rtlcoder       12351   11590  {'duplicate_spec': 5, 'reference_compile_fail': 658, 'reference_mismatch': 16, 'spec_close_to_verilogeval': 36, 'code_close_to_verilogeval': 46}
+verithoughts             20138   19280  {'reference_compile_fail': 813, 'code_close_to_verilogeval': 42, 'spec_close_to_verilogeval': 3}
+chipbench_gen               45      38  {'reference_compile_fail': 7}
+chipbench_refmodel         100      97  {'reference_compile_fail': 3}
+rtllm_v2                    50      47  {'reference_mismatch': 3}
+pyhdl_eval                 168     153  {'spec_close_to_verilogeval': 15}
+total                    32852   31205
+tiers in kept: {'verified': 11648, 'compiles': 19404, 'no_reference': 153}
+check kinds in kept: {('vericoder_rtlcoder', 'pass'): 11566, ('vericoder_rtlcoder', 'compiles'): 24, ('verithoughts', 'compiles'): 19280, ('chipbench_gen', 'pass'): 35, ('chipbench_gen', 'compiles'): 3, ('chipbench_refmodel', 'compiles'): 97, ('rtllm_v2', 'pass'): 47, ('pyhdl_eval', 'no_reference'): 153}
+closest dropped items (id -> VerilogEval problem):
+  vericoder_rtlcoder/807 -> spec 0.0 None | code 0.917 Prob052_gates100
+  vericoder_rtlcoder/2195 -> spec 0.0 None | code 0.905 Prob018_mux256to1
+  vericoder_rtlcoder/11083 -> spec 0.0 None | code 0.905 Prob018_mux256to1
+  vericoder_rtlcoder/4893 -> spec 0.342 Prob025_reduction | code 0.9 Prob025_reduction
+  verithoughts/16847 -> spec 0.27 Prob006_vectorr | code 0.9 Prob025_reduction
+  vericoder_rtlcoder/6462 -> spec 0.0 None | code 0.889 Prob022_mux2to1
+  vericoder_rtlcoder/9669 -> spec 0.0 None | code 0.889 Prob022_mux2to1
+  verithoughts/14891 -> spec 0.0 None | code 0.889 Prob022_mux2to1
+  verithoughts/14900 -> spec 0.0 None | code 0.889 Prob022_mux2to1
+  verithoughts/18373 -> spec 0.34 Prob022_mux2to1 | code 0.889 Prob022_mux2to1
+  verithoughts/18385 -> spec 0.311 Prob022_mux2to1 | code 0.889 Prob022_mux2to1
+  vericoder_rtlcoder/4477 -> spec 0.0 None | code 0.875 Prob090_circuit1
+  vericoder_rtlcoder/5708 -> spec 0.0 None | code 0.875 Prob014_andgate
+  vericoder_rtlcoder/9593 -> spec 0.0 None | code 0.875 Prob014_andgate
+  vericoder_rtlcoder/11749 -> spec 0.0 None | code 0.875 Prob014_andgate
+closest KEPT items (just under the thresholds; check these by eye):
+  vericoder_rtlcoder/3667 -> spec 0.0 None | code 0.8 Prob057_kmap2
+  vericoder_rtlcoder/6187 -> spec 0.0 None | code 0.8 Prob022_mux2to1
+  vericoder_rtlcoder/6211 -> spec 0.0 None | code 0.8 Prob067_countslow
+  vericoder_rtlcoder/7223 -> spec 0.0 None | code 0.8 Prob067_countslow
+  vericoder_rtlcoder/8005 -> spec 0.0 None | code 0.8 Prob067_countslow
+  vericoder_rtlcoder/9447 -> spec 0.0 None | code 0.8 Prob007_wire
+  vericoder_rtlcoder/10231 -> spec 0.0 None | code 0.8 Prob022_mux2to1
+  verithoughts/1747 -> spec 0.0 None | code 0.8 Prob067_countslow
+  verithoughts/4408 -> spec 0.0 None | code 0.8 Prob067_countslow
+  verithoughts/5216 -> spec 0.3 Prob038_count15 | code 0.8 Prob067_countslow
+  verithoughts/10072 -> spec 0.0 None | code 0.8 Prob067_countslow
+  verithoughts/12453 -> spec 0.256 Prob067_countslow | code 0.8 Prob067_countslow
+  verithoughts/15532 -> spec 0.0 None | code 0.8 Prob067_countslow
+  verithoughts/17622 -> spec 0.0 None | code 0.8 Prob067_countslow
+  verithoughts/19110 -> spec 0.0 None | code 0.8 Prob057_kmap2
