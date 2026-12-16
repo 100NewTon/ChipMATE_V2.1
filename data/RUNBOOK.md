@@ -142,6 +142,9 @@ bash ChipMATE/paper_repro/queue_9b.sh 2>&1 | tee queue_9b.log
 | 6 | `runs/4b_n3t1` | 1 turn | best-of-3 without feedback |
 | 7–8 | `runs/4b_n5t3`, `runs/4b_n3t5` | more candidates / more turns | N × T sweep |
 | 9 | `runs/4b_repo` | the authors' repro settings | do their settings change the number? |
+| 10 | `runs/4b_n6t1_vote` | 6 pairs, 1 turn, `CHIPMATE_VOTE=1` | behaviour vote at about the paper's budget |
+| 11 | `runs/4b_n6t1_vote_repair` | as 10 + `CHIPMATE_COMPILE_REPAIR=1` | adds compile repair |
+| 12 | `runs/4b_paper_vote` | paper settings + vote | vote alone, compared with run 1 |
 
 Every sample is graded twice: `verdict` (the benchmark's own testbench) and `verdict_synth` (the
 authors' generated random testbench). Each summary prints pass@k for both.
