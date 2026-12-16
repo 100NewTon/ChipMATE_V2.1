@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Short real run before the full queue: 16 VerilogEval problems x 2 samples = 32 jobs, all at once.
 # Prints whether anything is broken and estimates the full queue's time and cost.
+# Then 16 jobs with the new settings (vote + compile repair) against the real servers, as a code check.
 # Usage:  PRICE_PER_HOUR=<your hourly price> bash smoke_test.sh [4B|9B]   (servers must be running)
 set -euo pipefail
 SIZE=${1:-4B}
@@ -22,3 +23,12 @@ INPUT=$OUT/input.jsonl OUT_DIR=$OUT N_SAMPLES=2 PARALLEL=$PAR \
 elapsed=$(( $(date +%s) - start ))
 
 "$PY" "$CM/paper_repro/run_stats.py" "$OUT" --elapsed "$elapsed" --parallel "$PAR" --price "${PRICE_PER_HOUR:-0}"
+
+# New-settings check: the vote and repair paths call the real models, which the fake-backend tests can't.
+NEW=$OUT/vote_repair
+mkdir -p "$NEW"
+INPUT=$OUT/input.jsonl OUT_DIR=$NEW N_SAMPLES=1 PARALLEL=$PAR N_INNER=6 MAX_TURNS=1 \
+  CHIPMATE_VOTE=1 CHIPMATE_COMPILE_REPAIR=1 \
+  V_MODEL=core12345/ChipMATE-V-$SIZE P_MODEL=core12345/ChipMATE-P-$SIZE \
+  "$PY" "$CM/paper_repro/vev2/vev2_framework.py" 2> >(tee "$NEW/stderr.log" >&2) | tee "$NEW/summary.txt"
+"$PY" "$CM/paper_repro/run_stats.py" "$NEW"

@@ -9,7 +9,8 @@ import argparse, collections, json, math, os
 # samples, n=3, t=3). Rough: assumes cost grows with samples x candidates x turns actually used.
 # Core-only plan: runs 3, 5, 7, 8, 9 are commented out in queue_4b.sh. Weights if restored: rtllm 50/156,
 # nobacktrack 1, n5t3 5/3, n3t5 1.3, repo 0.85.
-QUEUE_4B = {'1 paper': 1, '2 vonly (n1 t1)': 0.15, '4 origspec': 1, '6 n3t1': 0.4}
+# Runs 1, 2, 4, 6 finished 2026-12-16 and resume instantly; these are the runs still to do.
+QUEUE_4B = {'10 n6t1_vote': 0.9, '11 n6t1_vote_repair': 1.0, '12 paper_vote': 1.05}
 
 
 def main():
@@ -42,6 +43,10 @@ def main():
     print(f'average turns used: {sum(r["turns_used"] for r in rows) / n:.2f}')
     print(f'model responses cut off at max_tokens: {truncated}/{responses}'
           + (f' ({100 * truncated / responses:.1f}%)' if responses else ''))
+
+    if any('v_repaired' in t for r in rows for t in r.get('turn_logs', [])):
+        rep = sum(t.get('v_repaired', 0) for r in rows for t in r['turn_logs'])
+        print(f'compile repairs that returned code: {rep}; final answers that do not compile: {verdicts.get("compile_fail", 0)}/{n}')
 
     problems = []
     if failed:
