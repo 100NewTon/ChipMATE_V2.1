@@ -41,7 +41,7 @@ PARALLEL_PROBLEMS = int(os.environ.get('PARALLEL', 8))
 # VerilogEval's own testbenches: dataset_spec-to-rtl from github.com/NVlabs/verilog-eval
 VEV2_TESTS = os.path.abspath(os.environ.get('VEV2_TESTS', os.path.join(REPO_ROOT, '..', 'data', 'verilog-eval', 'dataset_spec-to-rtl')))
 
-RESERVED = {'clk', 'clock', 'rst', 'rst_n', 'reset', 'reset_n', 'aresetn', 'arst'}
+RESERVED = {'clk', 'clock', 'rst', 'rst_n', 'reset', 'reset_n', 'resetn', 'aresetn', 'arst'}
 
 
 def parse_ports(ref_sv):
@@ -86,13 +86,13 @@ def synth_tb(ref_sv):
     lines += [f'RefModule ref_inst({conn("_ref")});', f'DUTModule dut_inst({conn("_dut")});']
     lines += ['integer errors=0, total=0, i;', 'initial begin']
     for _,n in inputs:
-        if n in ('rst_n','reset_n','aresetn'): lines += [f'  {n}=0;']
+        if n in ('rst_n','reset_n','resetn','aresetn'): lines += [f'  {n}=0;']
         elif n in ('rst','reset','arst'): lines += [f'  {n}=1;']
         elif n in ('clk','clock'): pass
         else: lines += [f'  {n}=0;']
     if has_clk: lines += ['  @(posedge clk); @(posedge clk);']
     for _,n in inputs:
-        if n in ('rst_n','reset_n','aresetn'): lines += [f'  {n}=1;']
+        if n in ('rst_n','reset_n','resetn','aresetn'): lines += [f'  {n}=1;']
         elif n in ('rst','reset','arst'): lines += [f'  {n}=0;']
     if has_clk: lines += ['  @(posedge clk);']
     lines += ['  for (i=0; i<200; i=i+1) begin']

@@ -19,7 +19,7 @@ from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional
 
 from .backends import Backend
-from .cross_verify import behaviour_vote, compile_error, cross_verify
+from .cross_verify import behaviour_vote, compile_error, cross_verify, spec_codes
 from .feedback import format_p_feedback, format_v_feedback
 from .prompts import (
     build_p_prompt,
@@ -101,14 +101,14 @@ class MultiAgentResult:
 
 
 def _verify_pair(ref_sv: str, v_code: str, p_code: str,
-                 num_tests: int, seed: int) -> Dict[str, Any]:
+                 num_tests: int, seed: int, codes=()) -> Dict[str, Any]:
     if v_code.startswith("We can not") or p_code.startswith("We can not"):
         return {
             "match_rate": 0.0, "mismatches": [], "sv_error": None,
             "py_error": None, "num_tests": 0, "has_clk": False,
             "meta_error": "invalid extracted code",
         }
-    return cross_verify(ref_sv, v_code, p_code, num_tests=num_tests, seed=seed)
+    return cross_verify(ref_sv, v_code, p_code, num_tests=num_tests, seed=seed, codes=codes)
 
 
 def run_problem(
@@ -161,6 +161,7 @@ def run_problem(
     }
 
     lib_block = _library_block(question) if MEMORY.startswith("library") else ""
+    codes = spec_codes(question)  # specific values the spec names, mixed into every stimulus
     all_v: List[str] = []  # every extracted candidate of every turn, for the final vote
     all_p: List[str] = []
     for turn in range(max_turns):
@@ -208,7 +209,7 @@ def run_problem(
         with ThreadPoolExecutor(max_workers=n) as vpool:
             futs = {
                 vpool.submit(_verify_pair, ref_sv, v_codes[i], p_codes[i],
-                             num_verify_tests, seed + turn): i
+                             num_verify_tests, seed + turn, codes): i
                 for i in range(n)
             }
             results: List[Optional[Dict[str, Any]]] = [None] * n
@@ -264,7 +265,7 @@ def run_problem(
         verilog = state["best_v"] or state["v_carry"] or ""
         python = state["best_p"] or state["p_carry"] or ""
     if VOTE and all_v:
-        pick = behaviour_vote(ref_sv, all_v, all_p, seed=seed)
+        pick = behaviour_vote(ref_sv, all_v, all_p, num_tests=num_verify_tests, seed=seed, codes=codes)
         if pick:  # None when no candidate simulates: keep the paper's pick
             verilog = all_v[pick[0]]
             python = all_p[pick[1]] if pick[1] is not None else python

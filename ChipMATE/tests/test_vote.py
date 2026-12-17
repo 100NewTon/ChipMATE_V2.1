@@ -4,7 +4,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'
 os.environ["CHIPMATE_VOTE"] = "1"
 os.environ["CHIPMATE_COMPILE_REPAIR"] = "1"
 from chipmate.backends import Backend
-from chipmate.cross_verify import behaviour_vote, compile_error
+from chipmate.cross_verify import behaviour_vote, compile_error, gen_stimuli, is_active_low, spec_codes
 from chipmate.inference import run_problem
 
 REF = "module RefModule(input a, input b, output y);\n assign y = a & b;\nendmodule"
@@ -55,6 +55,46 @@ def test_run_problem_repairs_then_votes():
     assert r.turn_logs[0].v_repaired == 1
     assert any("failed to compile" in q and "a & ;" in q for q in v.prompts)
     assert r.verilog.strip() == AND
+
+
+def test_reset_polarity():
+    assert all(map(is_active_low, ["resetn", "aresetn", "rst_n", "rstn", "reset_n"]))
+    assert not any(map(is_active_low, ["reset", "areset", "rst", "arst"]))
+
+
+
+def test_spec_codes():
+    assert spec_codes("map 16'he06b and 0x34; ignore 4'b1x01 and 8 bits") == [0x34, 0xE06B]
+
+
+def test_stimuli_reset_tail_and_codes():
+    st = gen_stimuli([("clk", 1), ("reset", 1), ("code", 16)], 200, 1, [("reset", 1, False)], [0xE06B])
+    assert len(st) == 250 and all("reset" not in s for s in st[:200])
+    assert {s["reset"] for s in st[200:]} == {0, 1}
+    assert any(s["code"] == 0xE06B for s in st)
+
+
+DFF_REF = "module RefModule(input clk, input areset, input d, output reg q);\nendmodule"
+SYNC = "module TopModule(input clk, input areset, input d, output reg q);\n always @(posedge clk) q <= areset ? 0 : d;\nendmodule"
+ASYNC = ("module TopModule(input clk, input areset, input d, output reg q);\n"
+         " always @(posedge clk, posedge areset) if (areset) q <= 0; else q <= d;\nendmodule")
+P_DFF = "class TopModule:\n    def eval(self, i):\n        return {'q': 0 if i['areset'] else i['d']}"
+
+
+def test_vote_separates_async_from_sync_reset():
+    # Same outputs after every edge; only the pre-edge read during a reset pulse differs.
+    v, p, score = behaviour_vote(DFF_REF, [SYNC, ASYNC, ASYNC], [P_DFF], num_tests=200)
+    assert v == 1 and p == 0 and score == 3
+
+
+
+def test_vote_skips_stuck_outputs_unless_module_has_no_inputs():
+    zero = "module TopModule(input a, input b, output y);\n assign y = 0;\nendmodule"
+    v, _, _ = behaviour_vote(REF, [zero, zero, AND], [])  # majority is stuck at 0
+    assert v == 2
+    ref0 = "module RefModule(output y);\nendmodule"
+    const = "module TopModule(output y);\n assign y = 0;\nendmodule"
+    assert behaviour_vote(ref0, [const], [])[0] == 0
 
 
 if __name__ == "__main__":

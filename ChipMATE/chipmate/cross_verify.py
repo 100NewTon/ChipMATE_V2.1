@@ -86,19 +86,47 @@ def is_reset(n):
 
 def is_active_low(n):
     n_ = n.lower()
-    return n_.endswith('_n') or n_.endswith('_b') or n_.endswith('_l') or n_.startswith('n_')
+    # resetn / aresetn / rstn are active-low too; missing them held those designs in reset all test
+    return n_.endswith(('_n', '_b', '_l', 'resetn', 'rstn')) or n_.startswith('n_')
 
 
-def gen_stimuli(inputs, num_tests, seed=42):
-    """Sample random input vectors. clk / reset are driven by the harness."""
+def spec_codes(text):
+    """Values of the sized or hex literals in a spec (16'he06b, 0x34), used as extra stimulus values."""
+    out = set()
+    for m in re.finditer(r"\b\d+'([bdho])([0-9a-f_]+)\b|\b0x([0-9a-f]+)\b", text.lower()):
+        base = {'b': 2, 'd': 10, 'h': 16, 'o': 8}[m.group(1)] if m.group(1) else 16
+        try:
+            out.add(int((m.group(2) or m.group(3)).replace('_', ''), base))
+        except ValueError:
+            pass
+    return sorted(out)
+
+
+def gen_stimuli(inputs, num_tests, seed=42, resets=(), codes=()):
+    """Sample input vectors; clk is driven by the harness.
+
+    Data inputs alternate 50-vector blocks of uniform random values and slowly changing
+    ones (each input changes with p=0.2), so sequence detectors see long runs; values
+    from `codes` are mixed in so specific codes get hit. After the num_tests clean
+    vectors comes a tail of num_tests // 4 that pulses each reset (p=1/8); it goes last
+    so deep counters still get num_tests cycles without a reset.
+    """
     rng = random.Random(seed)
+    data = [(n, w) for n, w in inputs if n.lower() != 'clk' and not is_reset(n)]
+    fits = {n: [c for c in codes if c < (1 << w)] for n, w in data}
+    cur = {n: 0 for n, _ in data}
     stims = []
-    for _ in range(num_tests):
-        s = {}
-        for n, w in inputs:
-            if n.lower() == 'clk' or is_reset(n):
-                continue
-            s[n] = rng.randint(0, (1 << w) - 1)
+    for i in range(num_tests + (num_tests // 4 if resets else 0)):
+        slow = (i // 50) % 2 == 1
+        for n, w in data:
+            if not slow or rng.random() < 0.2:
+                use_code = fits[n] and rng.random() < 0.2
+                cur[n] = rng.choice(fits[n]) if use_code else rng.randint(0, (1 << w) - 1)
+        s = dict(cur)
+        if i >= num_tests:
+            for r, _, active_low in resets:
+                asserted = rng.random() < 1 / 8
+                s[r] = (0 if active_low else 1) if asserted else (1 if active_low else 0)
         stims.append(s)
     return stims
 
@@ -140,12 +168,15 @@ def build_stim_testbench(inputs, outputs, stimuli, has_clk, resets):
     for idx, stim in enumerate(stimuli):
         assigns = " ".join(f"{n} = 'h{v:x};" for n, v in stim.items())
         lines.append(f"    {assigns}")
+        fmts = " ".join(f"{n}=%0d" for n, _ in outputs)
+        args = ", ".join(n for n, _ in outputs)
         if has_clk:
+            # Also read just before the edge: shows Mealy outputs, async reset and negedge logic.
+            lines.append("    @(negedge clk); #1;")
+            lines.append(f'    $display("PRE_{idx} {fmts}", {args});')
             lines.append("    @(posedge clk); #1;")
         else:
             lines.append("    #1;")
-        fmts = " ".join(f"{n}=%0d" for n, _ in outputs)
-        args = ", ".join(n for n, _ in outputs)
         lines.append(f'    $display("TEST_{idx} {fmts}", {args});')
     lines.append("    $finish;")
     lines.append("  end")
@@ -158,7 +189,8 @@ def simulate_verilog(dut_sv, inputs, outputs, stimuli, has_clk, resets, timeout=
     """Compile and run the DUT against the generated stimulus testbench.
 
     Returns (per_test_outputs, error). per_test_outputs is a list of dicts
-    mapping output port name to integer value; error is None on success.
+    mapping output port name to integer value, read after the clock edge, plus
+    `<name>@pre` read before it (clocked designs only); error is None on success.
     """
     tb = build_stim_testbench(inputs, outputs, stimuli, has_clk, resets)
     with tempfile.TemporaryDirectory() as td:
@@ -188,15 +220,15 @@ def simulate_verilog(dut_sv, inputs, outputs, stimuli, has_clk, resets, timeout=
             return None, "sv_sim_hang"
         results = [{} for _ in stimuli]
         for line in out.splitlines():
-            m = re.match(r"TEST_(\d+)\s+(.*)", line.strip())
+            m = re.match(r"(TEST|PRE)_(\d+)\s+(.*)", line.strip())
             if not m:
                 continue
-            idx = int(m.group(1))
+            idx = int(m.group(2))
             if idx >= len(results):
                 continue
-            rest = m.group(2)
-            for pair in re.finditer(r"(\w+)=(-?\d+)", rest):
-                results[idx][pair.group(1)] = int(pair.group(2))
+            suffix = "@pre" if m.group(1) == "PRE" else ""
+            for pair in re.finditer(r"(\w+)=(-?\d+)", m.group(3)):
+                results[idx][pair.group(1) + suffix] = int(pair.group(2))
         return results, None
 
 
@@ -308,40 +340,50 @@ def compile_error(dut_sv, timeout=30):
         return None if cp.returncode == 0 else (cp.stdout + cp.stderr).replace(str(f), "dut.sv").strip()[:1500]
 
 
-def behaviour_vote(ref_sv, v_codes, p_codes, num_tests=300, seed=7):
+def behaviour_vote(ref_sv, v_codes, p_codes, num_tests=300, seed=7, codes=()):
     """Pick the Verilog whose simulated behaviour the most candidates share.
 
     Every V and every P runs on the same stimuli; V's with identical outputs
-    form one group. A group's score is its V count plus the number of P's that
-    produce exactly its outputs. Returns (v_index, p_index or None, score), or
-    None if no V simulates.
+    form one group (pre-edge reads included). A group's score is its V count plus
+    the number of P's that produce exactly its post-edge outputs; a group whose
+    outputs never change ranks below every other. Returns (v_index, p_index or
+    None, score), or None if no V simulates.
     """
     inputs, outputs = parse_ports(ref_sv)
     has_clk = any(n.lower() == 'clk' for n, _ in inputs)
     resets = [(n, w, is_active_low(n)) for n, w in inputs if is_reset(n) and n.lower() != 'clk']
-    stimuli = gen_stimuli(inputs, num_tests, seed)
+    stimuli = gen_stimuli(inputs, num_tests, seed, resets, codes)
 
-    def sig(sim, code):
+    def run(sim, code):
         out, err = sim(code, inputs, outputs, stimuli, has_clk, resets)
-        return None if err else json.dumps(out, sort_keys=True)
+        return None if err else out
+
+    def post(out):  # what a P can be compared on: outputs after the edge
+        return json.dumps([{n: row.get(n) for n, _ in outputs} for row in out])
 
     # Identical code gives identical output, so each distinct text is simulated once.
-    v_sig = {c: sig(simulate_verilog, normalize_module_name(c)) for c in set(v_codes)}
-    p_sig = {c: sig(simulate_python, c) for c in set(p_codes)}
-    groups = {}  # signature -> V indices
+    v_out = {c: run(simulate_verilog, normalize_module_name(c)) for c in set(v_codes)}
+    p_out = {c: run(simulate_python, c) for c in set(p_codes)}
+    groups, group_post, stuck = {}, {}, {}  # signature -> V indices / its post-edge part / outputs never move
     for i, c in enumerate(v_codes):
-        if v_sig[c] is not None:
-            groups.setdefault(v_sig[c], []).append(i)
+        if v_out[c] is not None:
+            s = json.dumps(v_out[c], sort_keys=True)
+            groups.setdefault(s, []).append(i)
+            group_post[s] = post(v_out[c])
+            stuck[s] = bool(inputs) and len({json.dumps(r, sort_keys=True) for r in v_out[c]}) == 1
     if not groups:
         return None
-    p_hits = [p_sig[c] for c in p_codes]
+    p_hits = [None if p_out[c] is None else post(p_out[c]) for c in p_codes]
+    votes = lambda s: len(groups[s]) + p_hits.count(group_post[s])
+    # Outputs that never move although the module has inputs mean a stuck design (every such saved
+    # pick in runs 1/10/11/12 was wrong), so it loses to any group whose outputs move.
     # Ties go to the group with more V's, then to the earliest candidate.
-    best = max(groups, key=lambda s: (len(groups[s]) + p_hits.count(s), len(groups[s]), -groups[s][0]))
-    p_idx = next((j for j, s in enumerate(p_hits) if s == best), None)
-    return groups[best][0], p_idx, len(groups[best]) + p_hits.count(best)
+    best = max(groups, key=lambda s: (not stuck[s], votes(s), len(groups[s]), -groups[s][0]))
+    p_idx = next((j for j, s in enumerate(p_hits) if s == group_post[best]), None)
+    return groups[best][0], p_idx, votes(best)
 
 
-def cross_verify(ref_sv, dut_sv, dut_py, num_tests=30, seed=42):
+def cross_verify(ref_sv, dut_sv, dut_py, num_tests=30, seed=42, codes=()):
     """Run dut_sv and dut_py on identical random stimuli and compare outputs.
 
     Arguments
@@ -350,8 +392,9 @@ def cross_verify(ref_sv, dut_sv, dut_py, num_tests=30, seed=42):
                  is NOT evaluated -- only port names / widths are read.
     dut_sv     : Verilog source produced by the Verilog agent.
     dut_py     : Python source produced by the Python reference-model agent.
-    num_tests  : Number of random input vectors to apply.
+    num_tests  : Number of random input vectors to apply (plus a reset-pulse tail).
     seed       : RNG seed for reproducibility.
+    codes      : Values to mix into the stimulus, e.g. spec_codes(spec).
 
     Returns
     -------
@@ -371,7 +414,8 @@ def cross_verify(ref_sv, dut_sv, dut_py, num_tests=30, seed=42):
     has_clk = any(n.lower() == 'clk' for n, _ in inputs)
     resets = [(n, w, is_active_low(n)) for n, w in inputs
               if is_reset(n) and n.lower() != 'clk']
-    stimuli = gen_stimuli(inputs, num_tests, seed)
+    stimuli = gen_stimuli(inputs, num_tests, seed, resets, codes)
+    num_tests = len(stimuli)
     dut_sv = normalize_module_name(dut_sv)
     sv_out, sv_err = simulate_verilog(dut_sv, inputs, outputs, stimuli, has_clk, resets)
     if sv_err:
