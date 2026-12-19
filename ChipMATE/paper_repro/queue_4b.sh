@@ -42,7 +42,7 @@ RTLLM=../examples/rtllm_v2.jsonl
 # 13 finished 2026-12-19 (results committed). FSM difficulty check on the 304 verified memory FSMs (memory_src/fsm_check.py).
 # OUT_DIR=runs/4b_fsm_check N_SAMPLES=2 N_INNER=6 MAX_TURNS=1 CHIPMATE_VOTE=1 python3 memory_src/fsm_check.py
 [ -f ../../data/memory_src/verified_dataset.jsonl ] || gunzip -k ../../data/memory_src/verified_dataset.jsonl.gz
-# Next session: 14 -> 15 -> 16, about 5.2 h of GPU in all (~$9 at $1.76/h). Cut 16 first if short of time.
+# Next session: 14 -> 15 -> B0 -> 16, about 6.7 h of GPU in all (~$12 at $1.76/h). Cut 16 first if short of time.
 # 14. Repair-record build pass (plan M4): 2,000 clean corpus items, paper settings, 1 sample (~2-2.5 h).
 #     Records are extracted afterwards on the Mac: python3 memory_src/build_repairs.py --extract runs/4b_repair_build
 OUT_DIR=runs/4b_repair_build N_SAMPLES=1 N_INNER=3 MAX_TURNS=3 python3 memory_src/build_repairs.py
@@ -52,5 +52,8 @@ OUT_DIR=runs/4b_repair_build N_SAMPLES=1 N_INNER=3 MAX_TURNS=3 python3 memory_sr
 #        with lint=False gives its baseline on the same candidates, with no second GPU run.
 # 15. Lint pick on run 10's setup (~72 min)
 INPUT=$RW OUT_DIR=runs/4b_n6t1_vote_lintpick N_INNER=6 MAX_TURNS=1 CHIPMATE_VOTE=1 CHIPMATE_LINT_PICK=1 python3 vev2/vev2_framework.py
-# 16. Lint feedback at paper settings (~90 min)
+# B0. New baseline: paper settings, current harness, all flags off, every candidate saved (~90 min).
+#     Baseline for run 16 and for every memory arm; its candidate logs feed the offline selection study (S).
+INPUT=$RW OUT_DIR=runs/4b_b0                                                                         python3 vev2/vev2_framework.py
+# 16. Lint feedback at paper settings (~90 min); compare with B0
 INPUT=$RW OUT_DIR=runs/4b_paper_lint         CHIPMATE_LINT=1                                         python3 vev2/vev2_framework.py
