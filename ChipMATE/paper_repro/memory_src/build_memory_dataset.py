@@ -16,7 +16,8 @@ from concurrent.futures import ThreadPoolExecutor
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
 sys.path.insert(0, os.path.join(HERE, '..'))
-from official_tb import score_vev2, score_rtllm  # noqa: E402
+from official_tb import score_vev2, score_rtllm  # noqa: E402  (also puts chipmate on sys.path)
+from chipmate.cross_verify import run_tool  # noqa: E402
 
 RAW = os.path.join(REPO, 'data', 'memory_src', 'raw')
 OUT = os.path.join(REPO, 'data', 'memory_src')
@@ -88,8 +89,7 @@ def run_tb(code, test, timeout=20):
     with tempfile.TemporaryDirectory() as td:
         open(os.path.join(td, 'dut.sv'), 'w').write(code)
         open(os.path.join(td, 'tb.sv'), 'w').write(test)
-        c = subprocess.run(['iverilog', '-g2012', '-o', 'sim', 'tb.sv', 'dut.sv'], cwd=td,
-                           capture_output=True, text=True, timeout=60)
+        c = run_tool(['iverilog', '-g2012', '-o', 'sim', 'tb.sv', 'dut.sv'], 60, cwd=td)
         if c.returncode:
             return 'compile_fail'
         try:
@@ -104,8 +104,7 @@ def run_tb(code, test, timeout=20):
 def compiles(code):
     with tempfile.TemporaryDirectory() as td:
         open(os.path.join(td, 'dut.sv'), 'w').write(code)
-        c = subprocess.run(['iverilog', '-g2012', '-o', 'sim', 'dut.sv'], cwd=td,
-                           capture_output=True, text=True, timeout=60)
+        c = run_tool(['iverilog', '-g2012', '-o', 'sim', 'dut.sv'], 60, cwd=td)
         return 'compiles' if c.returncode == 0 else 'compile_fail'
 
 

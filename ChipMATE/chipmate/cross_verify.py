@@ -13,13 +13,32 @@ External requirements: `iverilog` and `vvp` must be on PATH; `verilator` (5.x) f
 """
 import functools
 import json
+import os
 import random
 import re
+import signal
 import subprocess
 import tempfile
 import textwrap
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+
+
+def run_tool(cmd, timeout, cwd=None):
+    """subprocess.run(capture_output, text) that kills the whole process group on timeout.
+
+    iverilog runs ivlpp and ivl as children: a plain timeout kills only iverilog, ivl keeps the
+    output pipe open, and the caller then waits on it forever (it stalled the 2026-12-19 run 14).
+    """
+    p = subprocess.Popen(cmd, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+                         errors='replace', start_new_session=True)
+    try:
+        out, err = p.communicate(timeout=timeout)
+    except subprocess.TimeoutExpired:
+        os.killpg(p.pid, signal.SIGKILL)
+        p.communicate()
+        raise
+    return subprocess.CompletedProcess(cmd, p.returncode, out, err)
 
 
 def normalize_module_name(sv_code, target="TopModule"):
@@ -73,7 +92,7 @@ def parse_ports(verilog_code):
             if len(parts) == 2:
                 try:
                     hi, lo = (eval(x.strip(), {"__builtins__": {}}, dict(params)) for x in parts)
-                    w = abs(hi - lo) + 1
+                    w = int(abs(hi - lo)) + 1
                 except Exception:
                     w = 32
         for name in re.split(r'\s*,\s*', names):
@@ -200,11 +219,8 @@ def simulate_verilog(dut_sv, inputs, outputs, stimuli, has_clk, resets, timeout=
         (td / "dut.sv").write_text(dut_sv)
         (td / "tb.sv").write_text(tb)
         try:
-            cp = subprocess.run(
-                ["iverilog", "-g2012", "-o", "sim.vvp", "-s", "stim_tb",
-                 str(td / "dut.sv"), str(td / "tb.sv")],
-                capture_output=True, text=True, timeout=timeout, errors='replace', cwd=td,
-            )
+            cp = run_tool(["iverilog", "-g2012", "-o", "sim.vvp", "-s", "stim_tb",
+                           str(td / "dut.sv"), str(td / "tb.sv")], timeout, cwd=td)
         except subprocess.TimeoutExpired:
             return None, "sv_compile_timeout"
         # Same rule as the VerilogEval grader: any "error" in the log fails (iverilog can exit 0 on one)
@@ -336,8 +352,7 @@ def compile_error(dut_sv, timeout=30):
         f = Path(td) / "dut.sv"
         f.write_text(normalize_module_name(dut_sv))
         try:
-            cp = subprocess.run(["iverilog", "-g2012", "-o", str(Path(td) / "a.out"), str(f)],
-                                capture_output=True, text=True, timeout=timeout, errors='replace')
+            cp = run_tool(["iverilog", "-g2012", "-o", str(Path(td) / "a.out"), str(f)], timeout)
         except subprocess.TimeoutExpired:
             return "iverilog timed out"
         log = cp.stdout + cp.stderr
@@ -362,9 +377,8 @@ def lint_warnings(dut_sv, timeout=60):
         f = Path(td) / "dut.sv"
         f.write_text(normalize_module_name(dut_sv))
         try:
-            cp = subprocess.run(["verilator", "--lint-only", "-Wall", "-Wno-fatal", *_LINT_OFF,
-                                 "--top-module", "TopModule", str(f)],
-                                capture_output=True, text=True, timeout=timeout, errors='replace', cwd=td)
+            cp = run_tool(["verilator", "--lint-only", "-Wall", "-Wno-fatal", *_LINT_OFF,
+                           "--top-module", "TopModule", str(f)], timeout, cwd=td)
         except subprocess.TimeoutExpired:
             return ()
         return tuple((m.group(1), m.group(2).replace(str(f), "dut.sv").strip())

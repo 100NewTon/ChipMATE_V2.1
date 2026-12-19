@@ -11,7 +11,10 @@ uses VCS with -timescale=1ns/1ns; here a 1ns/1ns `timescale is put first instead
 RTLLM's runner accepts any "pass"/"Pass" in the output; matching the full message is
 stricter so a candidate cannot pass by printing the word.
 """
-import os, re, subprocess, tempfile
+import os, re, subprocess, sys, tempfile
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+from chipmate.cross_verify import run_tool  # noqa: E402
 
 
 def _strip_comments(s):
@@ -36,7 +39,7 @@ def rename_top(code, name):
 def _run(td, compile_cmd, timeout):
     """Compile then simulate in td. Returns (compiled_ok, log, timed_out)."""
     try:
-        c = subprocess.run(compile_cmd, cwd=td, capture_output=True, text=True, errors='replace', timeout=60)
+        c = run_tool(compile_cmd, 60, cwd=td)
     except subprocess.TimeoutExpired:
         return False, 'compile timeout', True
     log = c.stdout + c.stderr

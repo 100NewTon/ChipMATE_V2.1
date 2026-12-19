@@ -6,6 +6,9 @@ Symmetric functions (AND/OR/XOR/majority...) are textbook, so they are reported 
 Usage: python3 -I function_match.py   -> data/memory_src/function_match.txt (review by hand, then extend manual_leaks.txt)
 """
 import itertools, json, os, re, subprocess, sys, tempfile
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
+from chipmate.cross_verify import run_tool  # noqa: E402
 from concurrent.futures import ThreadPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -56,7 +59,7 @@ def truth_tables(sv, name, ports):
     with tempfile.TemporaryDirectory() as d:
         open(f'{d}/a.v', 'w').write(sv + '\n' + '\n'.join(tb))
         try:
-            if subprocess.run(['iverilog', '-g2012', '-s', 'tb', '-o', f'{d}/a', f'{d}/a.v'], capture_output=True, timeout=20).returncode:
+            if run_tool(['iverilog', '-g2012', '-s', 'tb', '-o', f'{d}/a', f'{d}/a.v'], 20).returncode:
                 return None
             r = subprocess.run(['vvp', '-n', f'{d}/a'], capture_output=True, text=True, timeout=20)
         except subprocess.TimeoutExpired:

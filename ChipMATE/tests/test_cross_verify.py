@@ -3,7 +3,7 @@ import contextlib, os, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 from chipmate import feedback, inference
 from chipmate.backends import Backend
-from chipmate.cross_verify import behaviour_vote, compile_error, cross_verify, lint_sharp, lint_warnings
+from chipmate.cross_verify import behaviour_vote, compile_error, cross_verify, gen_stimuli, lint_sharp, lint_warnings, parse_ports, run_tool
 
 BUF_REF = "module RefModule(input a, output y);\n assign y = a;\nendmodule"
 LOAD_REF = "module RefModule(input clk, input load, input [7:0] d, output [7:0] q);\nendmodule"
@@ -132,6 +132,25 @@ def test_lint_flag_without_verilator_stops_at_import():
                        cwd=os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."),
                        env={**os.environ, "PATH": path, "CHIPMATE_LINT": "1"})
     assert r.returncode != 0 and "need Verilator 5" in r.stderr
+
+
+def test_run_tool_timeout_kills_grandchildren():
+    # like iverilog -> ivl: a grandchild keeps the pipe open; a plain subprocess.run(timeout=1) waits 20 s
+    import subprocess, time
+    t0 = time.time()
+    try:
+        run_tool(["sh", "-c", "sleep 20 & sleep 20"], 1)
+        assert False, "expected a timeout"
+    except subprocess.TimeoutExpired:
+        pass
+    assert time.time() - t0 < 5
+    assert run_tool(["sh", "-c", "echo hi"], 5).stdout == "hi\n"
+
+
+def test_float_width_from_division():
+    ins, _ = parse_ports("module M #(parameter W = 8) (input [W/2-1:0] a, output y);\nendmodule")
+    assert ins == [("a", 4)] and isinstance(ins[0][1], int)
+    gen_stimuli(ins, 5)  # crashed with `int << float`
 
 
 def test_feedback_history_is_opt_in():
