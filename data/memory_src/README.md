@@ -19,4 +19,20 @@ Licenses: VeriThoughts and PyHDL-Eval MIT; ChipBench and RTLLM per their repos; 
 
 ## Committed snapshot
 
-`memory_dataset.jsonl.gz`, `dev.jsonl.gz` and `dropped.jsonl.gz` hold the build from 2026-12-16: port rule plus hand-review decontamination, 30,063 items kept. Decompress with `gunzip -k`. The function-equivalence check (`function_match.py`) was still running at that point, so a few copied K-map or truth-table items may still be in it.
+`memory_dataset.jsonl.gz`, `dev.jsonl.gz` and `dropped.jsonl.gz` hold the build from 2026-12-16: port rule plus hand-review decontamination, 30,063 items kept. Decompress with `gunzip -k`. The function-equivalence check (`function_match.py`, results in `function_match.txt`) found no copied K-map, truth-table or waveform circuits. All 3,966 non-symmetric matches were small functions of 2 to 4 inputs, or generic adders and priority encoders, inside unrelated designs.
+
+## Verified subset
+
+`verified_dataset.jsonl` (snapshot `verified_dataset.jsonl.gz`, counts in `verified_report.txt`) holds the 14,825 items whose
+reference has independent evidence, built by `ChipMATE/paper_repro/memory_src/build_verified_set.py` (about 12 min on the Mac).
+Items keep their fields, with `tier` set to `verified` and an `evidence` field:
+
+- `own_tb` (VeriCoder, 6,577): passes its own testbench, and that testbench rejects a copy whose outputs are stuck at 0 or 1.
+  4,039 VeriCoder items marked `verified` above have testbenches that accept such a copy, so they are left out.
+- `equiv_second` (VeriThoughts 8,160, ChipBench Ref Model Gen 6): the dataset's spec-only second design matches the reference on
+  300 cross-verify vectors with reset pulses, with outputs that change and hold no X.
+- `rtllm_tb` (RTLLM v2, 47) and `benchmark_ref` (ChipBench Verilog Gen, 35).
+
+246 are FSMs by spec or code (126 VeriCoder, 111 VeriThoughts, 6 ChipBench, 3 RTLLM). `chipmate.memory.Library` loads the file
+as it is and still holds out the dev slice (217 of the 331 dev items are in it). Decontamination is inherited from
+`memory_dataset.jsonl`; the three "derive … by inspection … one-hot" VeriCoder items (5242, 8014, 11184) are still in it.

@@ -35,7 +35,11 @@ RTLLM=../examples/rtllm_v2.jsonl
 # INPUT=$RW OUT_DIR=runs/4b_n3t5        MAX_TURNS=5                  python3 vev2/vev2_framework.py
 # 9. Repo's own settings (paper_repro README protocol)
 # INPUT=$RW OUT_DIR=runs/4b_repo        N_INNER=5 NUM_VERIFY_TESTS=30 N_SAMPLES=5 python3 vev2/vev2_framework.py
-# 10-12. Selection fixes from the run-1/2/4 analysis. One turn, 6 pairs ≈ the paper's ~12 generations per sample.
-INPUT=$RW OUT_DIR=runs/4b_n6t1_vote        N_INNER=6 MAX_TURNS=1 CHIPMATE_VOTE=1                           python3 vev2/vev2_framework.py
-INPUT=$RW OUT_DIR=runs/4b_n6t1_vote_repair N_INNER=6 MAX_TURNS=1 CHIPMATE_VOTE=1 CHIPMATE_COMPILE_REPAIR=1 python3 vev2/vev2_framework.py
-INPUT=$RW OUT_DIR=runs/4b_paper_vote       CHIPMATE_VOTE=1                                                 python3 vev2/vev2_framework.py
+# 10-12 finished 2026-12-17 (results on the Mac). Selection fixes from the run-1/2/4 analysis. One turn, 6 pairs ≈ the paper's ~12 generations per sample.
+# INPUT=$RW OUT_DIR=runs/4b_n6t1_vote        N_INNER=6 MAX_TURNS=1 CHIPMATE_VOTE=1                           python3 vev2/vev2_framework.py
+# INPUT=$RW OUT_DIR=runs/4b_n6t1_vote_repair N_INNER=6 MAX_TURNS=1 CHIPMATE_VOTE=1 CHIPMATE_COMPILE_REPAIR=1 python3 vev2/vev2_framework.py
+# INPUT=$RW OUT_DIR=runs/4b_paper_vote       CHIPMATE_VOTE=1                                                 python3 vev2/vev2_framework.py
+# 13. FSM difficulty check: the 304 verified memory FSMs, graded by their own testbench or reference (memory_src/fsm_check.py).
+#     Run 10's settings, 2 samples each (~30-40 min). Needs the committed verified_dataset.jsonl.gz.
+[ -f ../../data/memory_src/verified_dataset.jsonl ] || gunzip -k ../../data/memory_src/verified_dataset.jsonl.gz
+OUT_DIR=runs/4b_fsm_check N_SAMPLES=2 N_INNER=6 MAX_TURNS=1 CHIPMATE_VOTE=1 python3 memory_src/fsm_check.py

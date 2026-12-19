@@ -1,0 +1,14 @@
+run for pass rates: /path/to/repo/ChipMATE/paper_repro/runs/4b_n6t1_vote
+VerilogEval FSMs: 38 of 156; memory FSMs: 304 of the verified set
+quartiles (25th / median / 75th) per group; states counts only designs with a case over the state (one-hot FSMs written as logic have none)
+group                           n         states               in_bits               out_bits                loc                spec_chars     
+VerilogEval FSMs, all          38       3      5      9       2      3      4       1      2      3      21     24     30     621    912   1500
+  4B pass rate >= 50%          14       2      3      4       2      2      3       1      1      2      20     22     24     518    766    903
+  4B pass rate < 50%           24       4      6     10       2      4      5       1      2      4      22     28     36     638   1297   1856
+Memory FSMs, all              304       3      4      4       2      5     15       2      4     16      42     56     73     942   1374   1744
+  chipbench_gen                 7       4      5      5       2      2      4       1      2      3      47     71     88    1193   1662   2255
+  rtllm_v2                      4       2      4      6       1      2      2       1      2      4      33     52     87    1108   1600   2967
+  vericoder_rtlcoder          207       3      4      4       3      9     20       2      6     19      44     59     75     899   1352   1697
+  verithoughts                 86       3      4      5       2      3      5       2      3      6      35     50     72     988   1484   1891
+memory FSMs at least as large as the median hard VerilogEval FSM (states >= 6 and reference lines >= 28): 40 of 304
+hard VerilogEval FSMs: Prob074_ece241_2014_q4 (10%), Prob088_ece241_2014_q5b (40%), Prob095_review2015_fsmshift (20%), Prob096_review2015_fsmseq (40%), Prob099_m2014_q6c (0%), Prob121_2014_q3bfsm (0%), Prob128_fsm_ps2 (0%), Prob133_2014_q3fsm (0%), Prob134_2014_q3c (0%), Prob135_m2014_q6b (0%), Prob136_m2014_q6 (20%), Prob139_2013_q2bfsm (10%), Prob140_fsm_hdlc (0%), Prob142_lemmings2 (10%), Prob143_fsm_onehot (0%), Prob146_fsm_serialdata (0%), Prob148_2013_q2afsm (20%), Prob149_ece241_2013_q4 (0%), Prob150_review2015_fsmonehot (0%), Prob151_review2015_fsm (20%), Prob152_lemmings3 (20%), Prob154_fsm_ps2data (40%), Prob155_lemmings4 (10%), Prob156_review2015_fancytimer (0%)

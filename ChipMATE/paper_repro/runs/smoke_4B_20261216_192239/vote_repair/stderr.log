@@ -1,0 +1,5 @@
+config: input=/root/ChipMATE_v2/ChipMATE/paper_repro/runs/smoke_4B_20261216_192239/input.jsonl out=/root/ChipMATE_v2/ChipMATE/paper_repro/runs/smoke_4B_20261216_192239/vote_repair V=core12345/ChipMATE-V-4B P=core12345/ChipMATE-P-4B n_samples=1 n_inner=6 max_turns=1 verify_tests=1000 temp=1.0 max_tokens=4096 no_backtrack=False memory=off lib_min_score=0 vote=True compile_repair=True
+VEv2 framework REWORDED_V2 (no perturb, temp=1.0): 16 problems × 1 samples
+  16 jobs todo (resume 0)
+  [10/16] rate=0.21/s eta=28s last=Prob111_fsm2s s=0 v=pass
+[chipmate] response truncated at max_tokens

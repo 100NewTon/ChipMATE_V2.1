@@ -1,0 +1,16 @@
+verified_dataset.jsonl: 14825 of 30063 memory items
+source / evidence counts:
+  chipbench_gen        benchmark_ref            35
+  chipbench_gen        no_evidence               3
+  chipbench_refmodel   equiv_second              6
+  chipbench_refmodel   second_differs           91
+  pyhdl_eval           no_evidence             148
+  rtllm_v2             rtllm_tb                 47
+  vericoder_rtlcoder   mutant_compile_fail     182
+  vericoder_rtlcoder   no_evidence              23
+  vericoder_rtlcoder   no_mutant                79
+  vericoder_rtlcoder   own_tb                 6577
+  vericoder_rtlcoder   weak_tb                4039
+  verithoughts         equiv_second           8160
+  verithoughts         harness_error            26
+  verithoughts         second_differs        10647

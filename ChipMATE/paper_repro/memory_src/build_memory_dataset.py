@@ -84,7 +84,7 @@ def rouge_l(a, b, ca, cb):
 
 
 def run_tb(code, test, timeout=20):
-    """Generic Verilog testbench run (VeriCoder): pass = compiles, finishes, prints no error/fail/mismatch."""
+    """Generic Verilog testbench run (VeriCoder): pass = compiles, exits 0, prints no error/fail/mismatch/fatal."""
     with tempfile.TemporaryDirectory() as td:
         open(os.path.join(td, 'dut.sv'), 'w').write(code)
         open(os.path.join(td, 'tb.sv'), 'w').write(test)
@@ -97,7 +97,8 @@ def run_tb(code, test, timeout=20):
         except subprocess.TimeoutExpired:
             return 'timeout'
         out = s.stdout + s.stderr
-        return 'mismatch' if re.search(r'error|fail|mismatch|timeout', out, re.I) else 'pass'
+        # $fatal prints "FATAL" and exits 1, which the words alone missed
+        return 'mismatch' if s.returncode or re.search(r'error|fail|mismatch|timeout|fatal', out, re.I) else 'pass'
 
 
 def compiles(code):

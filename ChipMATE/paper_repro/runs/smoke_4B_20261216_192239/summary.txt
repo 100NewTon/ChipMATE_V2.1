@@ -1,0 +1,7 @@
+
+V=core12345/ChipMATE-V-4B n_inner=3 max_turns=3 verify_tests=1000 temp=1.0 input=input.jsonl
+  problems with samples: 16/16; generations failed this run: 0 (not saved; re-run to retry)
+  official testbench, all problems:        pass@1=68.8%  pass@5=75.0%  over 16 problems
+  official testbench, reference passes:    pass@1=68.8%  pass@5=75.0%  over 16 problems
+  repo random testbench (synth_tb):        pass@1=68.8%  pass@5=75.0%  over 16 problems
+  paper: Agents-4B 75.0 / 76.3, Agents-9B 80.1 / 82.4
