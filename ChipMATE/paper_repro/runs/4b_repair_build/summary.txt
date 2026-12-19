@@ -1,0 +1,8 @@
+build pass: 1999 samples over 1999 of 2000 items
+turns used: {1: 695, 2: 149, 3: 1155}
+  final pass rate chipbench_gen         12.5  over 8
+  final pass rate chipbench_refmodel   100.0  over 1
+  final pass rate rtllm_v2              28.6  over 7
+  final pass rate vericoder_rtlcoder    39.1  over 811
+  final pass rate verithoughts          62.1  over 1172
+next, on the Mac: python3 memory_src/build_repairs.py --extract /home/ChipMATE_v2/ChipMATE/paper_repro/runs/4b_repair_build

@@ -1,0 +1,40 @@
+problem categories: {'comb': 75, 'seq': 43, 'FSM': 38}
+
+run                                harness pass@1 pass@5 pass@10  comb   seq   FSM cfail% agree agree ok% turns
+V only, 1 cand                     old       44.2   70.6    76.9  57.6  40.0  22.4   30.3  29.8      90.3  1.00
+n3 t1                              old       54.9   76.4    82.1  70.9  49.8  29.2   14.4  46.8      88.6  1.00
+run 1: paper n3 t3                 old       59.0   78.8    85.3  76.9  52.1  31.6    8.0  58.8      86.5  1.97
+paper, original specs              old       70.6   88.1    91.7  83.5  68.1  47.9    4.1  64.0      91.8  1.87
+run 10: n6 t1 vote                 old       63.9   80.2    84.6  82.9  54.4  37.1    5.3  55.9      88.0  1.00
+run 11: n6 t1 vote+repair          old       64.3   79.0    83.3  83.2  53.7  38.9    2.9  60.1      84.3  1.00
+run 12: n3 t3 vote                 old       59.6   78.8    84.6  78.1  51.6  32.1    5.8  58.8      85.2  1.98
+B0: paper n3 t3                    new       60.1   77.7    82.1  75.1  56.7  34.5    7.3  57.2      88.0  2.01
+run 15: n6 t1 vote+lint pick       new       65.6   80.7    84.6  80.1  57.4  46.3    5.0  55.9      91.1  1.00
+run 16: paper + lint feedback      new       58.0   78.0    82.7  75.1  51.6  31.6    7.8  56.6      86.1  2.02
+
+paired by problem (b minus a, pass@1 points, 95% bootstrap CI over the 156 problems):
+  4b_b0 -> 4b_n6t1_vote_lintpick: +5.5 (+2.8 .. +8.3)  comb +5.1 seq +0.7 FSM +11.8  [same harness]
+  4b_b0 -> 4b_paper_lint: -2.1 (-4.2 .. -0.1)  comb -0.0 seq -5.1 FSM -2.9  [same harness]
+  4b_paper -> 4b_b0: +1.1 (-0.8 .. +3.2)  comb -1.9 seq +4.7 FSM +2.9  [harness differs]
+  4b_paper -> 4b_n6t1_vote: +4.9 (+2.4 .. +7.4)  comb +6.0 seq +2.3 FSM +5.5  [same harness]
+  4b_n6t1_vote -> 4b_n6t1_vote_lintpick: +1.7 (-0.5 .. +4.0)  comb -2.8 seq +3.0 FSM +9.2  [harness differs]
+
+grading 4742 new candidates ...
+
+B0: paper n3 t3: first-turn candidate pass rate 43.2%; a passing candidate exists in the sample: first turn 62.2, any turn 68.2; picked 60.1
+  comb: candidate  57.0  exists  83.5  picked  75.1
+  seq : candidate  37.8  exists  62.8  picked  56.7
+  FSM : candidate  22.2  exists  44.2  picked  34.5
+  not agreed: 667/1560 samples, picked pass 22.8%, a passing candidate exists in 36.6%
+
+run 15: n6 t1 vote+lint pick: first-turn candidate pass rate 44.0%; a passing candidate exists in the sample: first turn 72.1, any turn 72.1; picked 65.6
+  comb: candidate  58.0  exists  84.7  picked  80.1
+  seq : candidate  38.2  exists  67.2  picked  57.4
+  FSM : candidate  22.8  exists  52.6  picked  46.3
+  not agreed: 688/1560 samples, picked pass 33.4%, a passing candidate exists in 41.9%
+
+run 16: paper + lint feedback: first-turn candidate pass rate 42.9%; a passing candidate exists in the sample: first turn 63.0, any turn 68.2; picked 58.0
+  comb: candidate  57.7  exists  82.9  picked  75.1
+  seq : candidate  36.8  exists  63.0  picked  51.6
+  FSM : candidate  20.4  exists  45.0  picked  31.6
+  not agreed: 677/1560 samples, picked pass 21.4%, a passing candidate exists in 37.8%

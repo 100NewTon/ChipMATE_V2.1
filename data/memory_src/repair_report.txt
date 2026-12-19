@@ -1,0 +1,3 @@
+1999 samples; 1304 reached a repair turn; 2459 repair turns; 251 confirmed fixes written to /path/to/repo/data/memory_src/repair_records.jsonl
+by error class: {'mismatch': 131, 'compile:syntax': 39, 'compile:lvalue': 27, 'compile:port': 17, 'compile:undeclared': 17, 'compile:other': 9, 'compile:redeclared': 8, 'compile:part_select': 3}
+by source: {'verithoughts': 144, 'vericoder_rtlcoder': 107}

@@ -1,0 +1,6 @@
+config: input=/home/ChipMATE_v2/ChipMATE/paper_repro/runs/smoke_4B_20261219_064018/input.jsonl out=/home/ChipMATE_v2/ChipMATE/paper_repro/runs/smoke_4B_20261219_064018 V=core12345/ChipMATE-V-4B P=core12345/ChipMATE-P-4B n_samples=2 n_inner=3 max_turns=3 verify_tests=1000 temp=1.0 max_tokens=4096 no_backtrack=False memory=off lib_min_score=0 vote=False compile_repair=False lint=False lint_pick=False feedback_history=False
+VEv2 framework REWORDED_V2 (no perturb, temp=1.0): 16 problems × 2 samples
+  32 jobs todo (resume 0)
+  [10/32] rate=0.32/s eta=70s last=Prob101_circuit4 s=1 v=pass
+  [20/32] rate=0.34/s eta=35s last=Prob051_gates4 s=1 v=pass
+  [30/32] rate=0.27/s eta=8s last=Prob151_review2015_fsm s=1 v=mismatch
