@@ -41,11 +41,12 @@ def sanitize(verilog, cap):
 
 class Library:
     def __init__(self, path, tiers=("verified", "compiles"), k1=1.5, b=0.75):
-        self.items = []
-        for line in open(path):
-            it = json.loads(line)
-            if it["tier"] in tiers and it.get("verilog") and not is_dev(it):
-                self.items.append(it)
+        items = [it for it in map(json.loads, open(path))
+                 if it["tier"] in tiers and it.get("verilog") and not is_dev(it)]
+        self._index(items, k1, b)
+
+    def _index(self, items, k1=1.5, b=0.75):
+        self.items = items
         self.k1, self.b = k1, b
         self.tf = [collections.Counter(_words(it["spec"])) for it in self.items]
         self.len = [sum(c.values()) for c in self.tf]
@@ -82,6 +83,41 @@ class Library:
         if item is None or sc < min_score:
             return ""
         return LABEL + "```verilog\n" + sanitize(item["verilog"], cap) + "\n```\n\n"
+
+    def placebo_block(self, query, min_score=0.0, cap=1500):
+        """Placebo arm: shown exactly when block() would be, about as long, but from an entry that barely matches
+        the query (BM25 under 20% of the best). Picked by a hash of the query, so every sample sees the same one."""
+        real = self.block(query, min_score, cap)
+        if not real:
+            return ""
+        s = self.scores(query)
+        top = max(s.values())
+        size = lambda d: min(len(self.items[d]["verilog"]), cap)
+        pool = sorted((d for d in range(len(self.items)) if s.get(d, 0.0) < 0.2 * top),
+                      key=lambda d: (abs(size(d) - (len(real) - len(LABEL) - 16)), d))[:50]
+        d = pool[int(hashlib.sha1(query.encode()).hexdigest()[:8], 16) % len(pool)]
+        return LABEL + "```verilog\n" + sanitize(self.items[d]["verilog"], cap) + "\n```\n\n"
+
+
+REPAIR_LABEL = ("Fixes that worked on DIFFERENT problems: the check that failed, then the change that made the design "
+                "pass its testbench. Use them only as hints about common mistakes; follow the Question above.\n")
+
+
+class RepairBank(Library):
+    """Testbench-confirmed repair records (plan M4, built by memory_src/build_repairs.py), BM25 over their specs."""
+
+    def __init__(self, path):
+        self._index([json.loads(l) for l in open(path)])
+
+    def block(self, query, k=2, cap=700):
+        s = self.scores(query)
+        parts = []
+        for d in sorted(s, key=lambda d: (-s[d], d))[:k]:
+            r = self.items[d]
+            fb = re.sub(r"/tmp/\S+?/", "", r["feedback"])[:300]
+            diff = r["diff"] if len(r["diff"]) <= cap else r["diff"][:cap] + "\n...(truncated)..."
+            parts.append(f"Failed check ({r['error_class']}):\n{fb}\nChange that fixed it:\n```diff\n{diff}\n```")
+        return REPAIR_LABEL + "\n\n".join(parts) + "\n\n" if parts else ""
 
 
 if __name__ == "__main__":

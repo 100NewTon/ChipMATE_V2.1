@@ -39,8 +39,13 @@ DEFAULT_TEMPERATURE: float = 0.6
 DEFAULT_SEED: int = 42
 # Per-response output cap. 4096 is the backends' built-in default; raise it if answers get cut off.
 MAX_TOKENS: int = int(os.environ.get("CHIPMATE_MAX_TOKENS", 4096))
-# Memory arm: off (default, prompts byte-identical to the baseline runs) | library | library_verified
+# Memory arm: off (default, prompts byte-identical to the baseline runs) | library | library_verified | library_placebo
 MEMORY = os.environ.get("CHIPMATE_MEMORY", "off")
+# Second round for samples that didn't agree: turns after the first repeat the first turn's prompt (no previous code,
+# no feedback), so they add fresh independent candidates; with CHIPMATE_VOTE the vote pools every round.
+RETRY_FRESH = bool(os.environ.get("CHIPMATE_RETRY_FRESH"))
+# Repair records (plan M4) shown to the Verilog agent on turns after the first: off | repairs (needs CHIPMATE_REPAIRS)
+RETRY_MEMORY = os.environ.get("CHIPMATE_RETRY_MEMORY", "off")
 # Final pick by behavioural majority over every candidate of every turn (off = paper's best pair).
 VOTE = bool(os.environ.get("CHIPMATE_VOTE"))
 # One repair call per Verilog candidate that does not compile, fed the iverilog error.
@@ -55,6 +60,7 @@ if LINT or LINT_PICK:  # fail before any GPU time is spent, not on every job
     if not re.match(r"Verilator ([5-9]|\d\d)\.", _ver):
         raise RuntimeError(f"CHIPMATE_LINT/CHIPMATE_LINT_PICK need Verilator 5 on PATH, found: {_ver.strip() or 'none'}")
 _LIBRARY = None
+_REPAIRS = None
 _LIBRARY_LOCK = threading.Lock()
 
 
@@ -65,8 +71,17 @@ def _library_block(question: str) -> str:
             from .memory import Library
             tiers = ("verified",) if MEMORY == "library_verified" else ("verified", "compiles")
             _LIBRARY = Library(os.environ["CHIPMATE_LIBRARY"], tiers=tiers)
-    return _LIBRARY.block(question, float(os.environ.get("CHIPMATE_LIB_MIN_SCORE", 0)),
-                          int(os.environ.get("CHIPMATE_LIB_CAP", 1500)))
+    block = _LIBRARY.placebo_block if MEMORY == "library_placebo" else _LIBRARY.block
+    return block(question, float(os.environ.get("CHIPMATE_LIB_MIN_SCORE", 0)), int(os.environ.get("CHIPMATE_LIB_CAP", 1500)))
+
+
+def _repair_block(question: str) -> str:
+    global _REPAIRS
+    with _LIBRARY_LOCK:
+        if _REPAIRS is None:
+            from .memory import RepairBank
+            _REPAIRS = RepairBank(os.environ["CHIPMATE_REPAIRS"])
+    return _REPAIRS.block(question)
 
 _INVALID_V = "We can not extract the Verilog code in the output."
 _INVALID_P = "We can not extract the Python code in the output."
@@ -180,23 +195,26 @@ def run_problem(
     }
 
     lib_block = _library_block(question) if MEMORY.startswith("library") else ""
+    rep_block = _repair_block(question) if RETRY_MEMORY == "repairs" else ""
     codes = spec_codes(question)  # specific values the spec names, mixed into every stimulus
     all_v: List[str] = []  # every extracted candidate of every turn, for the final vote
     all_p: List[str] = []
     for turn in range(max_turns):
-        mem =lib_block if turn == 0 else ""
-        v_carry_in, v_feedback_in = state["v_carry"], state["v_err_carry"]
-        p_carry_in, p_feedback_in = state["p_carry"], state["p_err_carry"]
+        fresh = RETRY_FRESH and turn > 0
+        mem = lib_block if turn == 0 or fresh else ""
+        v_mem = mem + (rep_block if turn > 0 else "")  # repair records are Verilog fixes: V agent only
+        v_carry_in, v_feedback_in = ("", "") if fresh else (state["v_carry"], state["v_err_carry"])
+        p_carry_in, p_feedback_in = ("", "") if fresh else (state["p_carry"], state["p_err_carry"])
         v_prompt = build_v_prompt(
-            question, turn,
-            v_history=[state["v_carry"]] if state["v_carry"] else [],
-            v_error=state["v_err_carry"],
-            memory=mem,
+            question, 0 if fresh else turn,
+            v_history=[v_carry_in] if v_carry_in else [],
+            v_error=v_feedback_in,
+            memory=v_mem,
         )
         p_prompt = build_p_prompt(
-            question, turn,
-            p_history=[state["p_carry"]] if state["p_carry"] else [],
-            p_error=state["p_err_carry"],
+            question, 0 if fresh else turn,
+            p_history=[p_carry_in] if p_carry_in else [],
+            p_error=p_feedback_in,
             memory=mem,
         )
 

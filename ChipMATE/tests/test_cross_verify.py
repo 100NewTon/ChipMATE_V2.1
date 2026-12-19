@@ -91,7 +91,8 @@ class Fake(Backend):
 @contextlib.contextmanager
 def flags(**kw):
     """Set inference arm flags for one test (other test files may have set them via the env)."""
-    kw = {"VOTE": False, "COMPILE_REPAIR": False, "LINT": False, "LINT_PICK": False, **kw}
+    kw = {"VOTE": False, "COMPILE_REPAIR": False, "LINT": False, "LINT_PICK": False, "RETRY_FRESH": False,
+          "RETRY_MEMORY": "off", "MEMORY": "off", **kw}
     old = {k: getattr(inference, k) for k in kw}
     for k, v in kw.items():
         setattr(inference, k, v)
@@ -167,6 +168,63 @@ def test_feedback_history_is_opt_in():
         assert "Cycles before test" in feedback.format_p_feedback(r)
     finally:
         feedback.HISTORY = False
+
+
+
+
+def test_fresh_retry_repeats_first_prompt():
+    for on in (False, True):
+        with flags(RETRY_FRESH=on):
+            v, p = Fake([SHARP_OR]), Fake([P_AND])
+            r = run(v, p, 1, 2)
+        assert not r.matched and len(v.prompts) == 2 and len(r.turn_logs) == 2
+        assert (v.prompts[1] == v.prompts[0] and p.prompts[1] == p.prompts[0]) == on
+        assert (r.turn_logs[1].v_carry_in == "") == on
+
+
+def test_fresh_retry_skipped_when_first_round_agrees():
+    with flags(RETRY_FRESH=True, VOTE=True):
+        v = Fake([AND])
+        r = run(v, Fake([P_AND]), 1, 2)
+    assert r.matched and len(v.prompts) == 1
+
+
+def test_repair_records_reach_only_the_second_verilog_prompt():
+    import json
+    from chipmate import memory
+    rec = {"id": "x/1", "spec": "and gate y = a AND b", "error_class": "mismatch", "feedback": "y wrong",
+           "diff": "-assign y = a | b;\n+assign y = a & b;", "fixed": "module m; endmodule"}
+    import pathlib, tempfile
+    f = pathlib.Path(tempfile.mkdtemp()) / "r.jsonl"
+    f.write_text(json.dumps(rec) + "\n")
+    old = inference._REPAIRS
+    inference._REPAIRS = memory.RepairBank(str(f))
+    try:
+        with flags(RETRY_FRESH=True, RETRY_MEMORY="repairs"):
+            v, p = Fake([SHARP_OR]), Fake([P_AND])
+            run(v, p, 1, 2)
+    finally:
+        inference._REPAIRS = old
+    assert memory.REPAIR_LABEL not in v.prompts[0] and memory.REPAIR_LABEL in v.prompts[1]
+    assert "+assign y = a & b;" in v.prompts[1]
+    assert not any(memory.REPAIR_LABEL in q for q in p.prompts)
+
+
+def test_placebo_matches_abstention_and_differs_from_real():
+    import json
+    from chipmate import memory
+    items = [{"id": f"verithoughts/{i}", "source": "verithoughts", "tier": "verified",
+              "spec": f"lfsr shift register taps {i}" if i < 5 else f"traffic light controller {i}",
+              "verilog": f"module m{i}(); // body {i}\nendmodule"} for i in range(60)]
+    import pathlib, tempfile
+    f = pathlib.Path(tempfile.mkdtemp()) / "lib.jsonl"
+    f.write_text("\n".join(json.dumps(x) for x in items))
+    lib = memory.Library(str(f))
+    real, plac = lib.block("lfsr shift register"), lib.placebo_block("lfsr shift register")
+    assert real and plac and real != plac
+    assert not any(f"// body {i}\n" in plac for i in range(5)) and any(f"// body {i}\n" in real for i in range(5))
+    assert plac == lib.placebo_block("lfsr shift register")  # same card for every sample
+    assert lib.placebo_block("lfsr shift register", min_score=1e9) == "" == lib.block("lfsr shift register", min_score=1e9)
 
 
 if __name__ == "__main__":
