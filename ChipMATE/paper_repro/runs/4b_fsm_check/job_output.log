@@ -1,0 +1,195 @@
+== 0/6 GPU driver
+NVIDIA A100-PCIE-40GB, 40960 MiB, 595.58.03
+== 1/6 system packages
+debconf: delaying package configuration, since apt-utils is not installed
+== 2/6 iverilog 13 (built from source, ~5 min)
+Icarus Verilog version 13.0 (stable) (v13_0)
+== 3/6 Python 3.12 + vLLM + chipmate (5-10 min)
+== 4/6 grader check (must end with OK)
+VerilogEval: 155/156 references pass; 156/156 jsonl ref_sv identical to dataset _ref.sv
+RTLLM: 47/50 references pass
+References that fail their own testbench here (no candidate can pass these; the drivers also report pass@k without them): [('Prob099_m2014_q6c', 'compile_fail'), ('radix2_div', 'mismatch'), ('ring_counter', 'mismatch'), ('clkgenerator', 'mismatch')]
+  wrong candidate "vev2 zero driven 1": mismatch
+  wrong candidate "vev2 garbage": no_code
+  wrong candidate "rtllm adder_8bit subtracts": mismatch
+OK: graders behave as expected
+== 5/6 download models: 4B
+Fetching 9 files:   0%|          | 0/9 [00:00<?, ?it/s]Fetching 9 files:  11%|█         | 1/9 [00:00<00:03,  2.10it/s]Fetching 9 files:  67%|██████▋   | 6/9 [00:00<00:00, 11.99it/s]Fetching 9 files:  89%|████████▉ | 8/9 [00:20<00:00, 11.99it/s]Fetching 9 files: 100%|██████████| 9/9 [00:39<00:00,  5.56s/it]Fetching 9 files: 100%|██████████| 9/9 [00:39<00:00,  4.35s/it]
+/home/.cache/huggingface/hub/models--core12345--ChipMATE-V-4B/snapshots/7fbb17249a49d109787bbc024a7a21b83302a1c2
+Fetching 9 files:   0%|          | 0/9 [00:00<?, ?it/s]Fetching 9 files:  22%|██▏       | 2/9 [00:00<00:01,  4.06it/s]Fetching 9 files: 100%|██████████| 9/9 [00:39<00:00,  4.72s/it]Fetching 9 files: 100%|██████████| 9/9 [00:39<00:00,  4.42s/it]
+/home/.cache/huggingface/hub/models--core12345--ChipMATE-P-4B/snapshots/cf59695163ad3e4b63bcc6c4eaa91b05fedc4a2e
+== 6/6 record versions in env_versions.txt
+Sat Dec 19 01:49:20 UTC 2026
+repo commit: bfdd81cc0a64101e995602cc15306ce22036c2aa
+NVIDIA A100-PCIE-40GB, 40960 MiB, 595.58.03
+driver CUDA: 13.2 | cpus: 16
+Icarus Verilog version 13.0 (stable) (v13_0)
+python 3.12.16 | vllm 0.35.0 | torch 2.14.0+cu130 | torch CUDA 13.0
+Setup done. Next: bash ChipMATE/paper_repro/gpu/start_servers.sh 4B
+starting ChipMATE-V-4B on :8001
+  :8001 ready
+starting ChipMATE-P-4B on :8002
+  :8002 ready
+memory.used [MiB], memory.total [MiB]
+35191 MiB, 40960 MiB
+Both agents are up. Next: bash ChipMATE/paper_repro/gpu/smoke_test.sh 4B
+++ dirname ChipMATE/paper_repro/queue_4b.sh
++ cd ChipMATE/paper_repro
++ export PARALLEL=32
++ PARALLEL=32
++ PATH=/home/venv/bin:/root/miniconda3/envs/py3.10/bin:/root/miniconda3/bin:/usr/local/nvidia/bin:/usr/local/cuda/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
++ RW=../examples/verilogeval_v2_reworded_v2.jsonl
++ OG=../examples/verilogeval_v2.jsonl
++ RTLLM=../examples/rtllm_v2.jsonl
++ '[' -f ../../data/memory_src/verified_dataset.jsonl ']'
++ gunzip -k ../../data/memory_src/verified_dataset.jsonl.gz
++ OUT_DIR=runs/4b_fsm_check
++ N_SAMPLES=2
++ N_INNER=6
++ MAX_TURNS=1
++ CHIPMATE_VOTE=1
++ python3 memory_src/fsm_check.py
+304 FSM items; reference fails its own grader here: 0 []
+config: out=/home/vlsi-agentic-research/ChipMATE/paper_repro/runs/4b_fsm_check n_samples=2 n_inner=6 max_turns=1 vote=True; 608 jobs todo
+  [10/608] 0.09/s last=vericoder_rtlcoder/506 v=compile_fail
+  [20/608] 0.13/s last=vericoder_rtlcoder/1032 v=compile_fail
+[chipmate] response truncated at max_tokens
+  [30/608] 0.15/s last=vericoder_rtlcoder/258 v=timeout
+[chipmate] response truncated at max_tokens
+  [40/608] 0.19/s last=vericoder_rtlcoder/1461 v=compile_fail
+  [50/608] 0.19/s last=vericoder_rtlcoder/2117 v=compile_fail
+[chipmate] response truncated at max_tokens
+  [60/608] 0.19/s last=vericoder_rtlcoder/2231 v=compile_fail
+  [70/608] 0.19/s last=vericoder_rtlcoder/2563 v=pass
+  [80/608] 0.19/s last=vericoder_rtlcoder/2732 v=mismatch
+[chipmate] response truncated at max_tokens
+  [90/608] 0.19/s last=vericoder_rtlcoder/3782 v=compile_fail
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+  [100/608] 0.18/s last=vericoder_rtlcoder/3479 v=compile_fail
+[chipmate] response truncated at max_tokens
+  [110/608] 0.18/s last=vericoder_rtlcoder/4041 v=compile_fail
+[chipmate] response truncated at max_tokens
+  [120/608] 0.19/s last=vericoder_rtlcoder/4591 v=mismatch
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+  [130/608] 0.19/s last=vericoder_rtlcoder/4803 v=compile_fail
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+  [140/608] 0.19/s last=vericoder_rtlcoder/4658 v=compile_fail
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+  [150/608] 0.18/s last=vericoder_rtlcoder/5124 v=timeout
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+  [160/608] 0.18/s last=vericoder_rtlcoder/5124 v=compile_fail
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+  [170/608] 0.17/s last=vericoder_rtlcoder/5249 v=compile_fail
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+  [180/608] 0.17/s last=vericoder_rtlcoder/6112 v=compile_fail
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+  [190/608] 0.17/s last=vericoder_rtlcoder/6237 v=mismatch
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+  [200/608] 0.17/s last=vericoder_rtlcoder/6135 v=compile_fail
+[chipmate] response truncated at max_tokens
+  [210/608] 0.17/s last=vericoder_rtlcoder/6713 v=compile_fail
+  [220/608] 0.18/s last=vericoder_rtlcoder/7146 v=pass
+  [230/608] 0.18/s last=vericoder_rtlcoder/6798 v=compile_fail
+[chipmate] response truncated at max_tokens
+  [240/608] 0.18/s last=vericoder_rtlcoder/7536 v=compile_fail
+[chipmate] response truncated at max_tokens
+  [250/608] 0.18/s last=vericoder_rtlcoder/7823 v=compile_fail
+  [260/608] 0.17/s last=vericoder_rtlcoder/7944 v=compile_fail
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+  [270/608] 0.17/s last=vericoder_rtlcoder/8534 v=compile_fail
+[chipmate] response truncated at max_tokens
+  [280/608] 0.17/s last=vericoder_rtlcoder/8896 v=compile_fail
+  [290/608] 0.17/s last=vericoder_rtlcoder/9015 v=mismatch
+  [300/608] 0.18/s last=vericoder_rtlcoder/9291 v=compile_fail
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+  [310/608] 0.17/s last=vericoder_rtlcoder/9369 v=compile_fail
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+  [320/608] 0.17/s last=vericoder_rtlcoder/9966 v=compile_fail
+  [330/608] 0.17/s last=vericoder_rtlcoder/10119 v=mismatch
+[chipmate] response truncated at max_tokens
+  [340/608] 0.17/s last=vericoder_rtlcoder/10259 v=mismatch
+[chipmate] response truncated at max_tokens
+  [350/608] 0.17/s last=vericoder_rtlcoder/10260 v=compile_fail
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+  [360/608] 0.17/s last=vericoder_rtlcoder/10766 v=compile_fail
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+  [370/608] 0.17/s last=vericoder_rtlcoder/10931 v=pass
+[chipmate] response truncated at max_tokens
+  [380/608] 0.17/s last=vericoder_rtlcoder/11187 v=compile_fail
+[chipmate] response truncated at max_tokens[chipmate] response truncated at max_tokens
+
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+  [390/608] 0.17/s last=vericoder_rtlcoder/11454 v=pass
+  [400/608] 0.17/s last=vericoder_rtlcoder/11918 v=compile_fail
+[chipmate] response truncated at max_tokens
+  [410/608] 0.17/s last=vericoder_rtlcoder/12320 v=compile_fail
+  [420/608] 0.17/s last=verithoughts/944 v=mismatch
+  [430/608] 0.18/s last=verithoughts/2765 v=mismatch
+  [440/608] 0.18/s last=verithoughts/3799 v=pass
+  [450/608] 0.18/s last=verithoughts/5419 v=mismatch
+  [460/608] 0.18/s last=verithoughts/6072 v=mismatch
+  [470/608] 0.18/s last=verithoughts/7742 v=pass
+  [480/608] 0.18/s last=verithoughts/10273 v=pass
+  [490/608] 0.18/s last=verithoughts/10939 v=mismatch
+  [500/608] 0.18/s last=verithoughts/11734 v=mismatch
+  [510/608] 0.19/s last=verithoughts/12889 v=mismatch
+  [520/608] 0.19/s last=verithoughts/13384 v=mismatch
+  [530/608] 0.19/s last=verithoughts/14456 v=pass
+  [540/608] 0.19/s last=verithoughts/15389 v=pass
+  [550/608] 0.19/s last=verithoughts/15857 v=pass
+  [560/608] 0.19/s last=verithoughts/17170 v=pass
+  [570/608] 0.19/s last=verithoughts/18926 v=pass
+  [580/608] 0.19/s last=verithoughts/19425 v=mismatch
+[chipmate] response truncated at max_tokens
+  [590/608] 0.19/s last=chipbench_gen/dataset_self_contain/Prob003_non-overlapping_sequence_detect v=mismatch
+  [600/608] 0.20/s last=rtllm_v2/fsm v=pass
+items with samples whose reference passes its own grader: 304 of 304
+pass@1 memory FSMs, all: 15.5
+  chipbench_gen            7.1  over 7
+  rtllm_v2               100.0  over 4
+  vericoder_rtlcoder       8.2  over 207
+  verithoughts            29.7  over 86
+  states 0-3:  15.4  over 153
+  states 4-5:  13.5  over 111
+  states 6-99:  21.2  over 40
+pass@1 VerilogEval FSMs in 4b_n6t1_vote (same FSM rule, 38 problems): 37.1
+decision rule (set before the run): memory pass@1 above 75 means the memory FSMs are too easy, gather harder ones; near the VerilogEval number means they are hard enough
+verdicts: {'pass': 94, 'mismatch': 219, 'timeout': 12, 'compile_fail': 283}

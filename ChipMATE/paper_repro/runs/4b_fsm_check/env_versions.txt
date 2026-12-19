@@ -1,0 +1,6 @@
+Sat Dec 19 01:49:20 UTC 2026
+repo commit: bfdd81cc0a64101e995602cc15306ce22036c2aa
+NVIDIA A100-PCIE-40GB, 40960 MiB, 595.58.03
+driver CUDA: 13.2 | cpus: 16
+Icarus Verilog version 13.0 (stable) (v13_0)
+python 3.12.16 | vllm 0.35.0 | torch 2.14.0+cu130 | torch CUDA 13.0

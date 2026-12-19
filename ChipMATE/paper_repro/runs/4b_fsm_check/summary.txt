@@ -1,0 +1,12 @@
+items with samples whose reference passes its own grader: 304 of 304
+pass@1 memory FSMs, all: 15.5
+  chipbench_gen            7.1  over 7
+  rtllm_v2               100.0  over 4
+  vericoder_rtlcoder       8.2  over 207
+  verithoughts            29.7  over 86
+  states 0-3:  15.4  over 153
+  states 4-5:  13.5  over 111
+  states 6-99:  21.2  over 40
+pass@1 VerilogEval FSMs in 4b_n6t1_vote (same FSM rule, 38 problems): 37.1
+decision rule (set before the run): memory pass@1 above 75 means the memory FSMs are too easy, gather harder ones; near the VerilogEval number means they are hard enough
+verdicts: {'pass': 94, 'mismatch': 219, 'timeout': 12, 'compile_fail': 283}
