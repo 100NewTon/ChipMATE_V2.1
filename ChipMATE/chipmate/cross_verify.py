@@ -9,14 +9,16 @@ This module is the run-time core of the multi-agent workflow described in the
 ChipMATE paper (Section 2.2): the two agents agree on correctness iff
 match_rate reaches 1.0 on a shared set of random vectors.
 
-External requirements: `iverilog` and `vvp` must be on PATH.
+External requirements: `iverilog` and `vvp` must be on PATH; `verilator` (5.x) for the lint arms.
 """
+import functools
 import json
 import random
 import re
 import subprocess
 import tempfile
 import textwrap
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 
@@ -205,7 +207,8 @@ def simulate_verilog(dut_sv, inputs, outputs, stimuli, has_clk, resets, timeout=
             )
         except subprocess.TimeoutExpired:
             return None, "sv_compile_timeout"
-        if cp.returncode != 0:
+        # Same rule as the VerilogEval grader: any "error" in the log fails (iverilog can exit 0 on one)
+        if cp.returncode != 0 or "error" in cp.stdout + cp.stderr:
             err = (cp.stdout + "\n" + cp.stderr).strip()[:1500]
             return None, f"sv_compile_fail: {err}"
         try:
@@ -337,17 +340,69 @@ def compile_error(dut_sv, timeout=30):
                                 capture_output=True, text=True, timeout=timeout, errors='replace')
         except subprocess.TimeoutExpired:
             return "iverilog timed out"
-        return None if cp.returncode == 0 else (cp.stdout + cp.stderr).replace(str(f), "dut.sv").strip()[:1500]
+        log = cp.stdout + cp.stderr
+        return None if cp.returncode == 0 and "error" not in log else log.replace(str(f), "dut.sv").strip()[:1500]
 
 
-def behaviour_vote(ref_sv, v_codes, p_codes, num_tests=300, seed=7, codes=()):
+# Verilator codes that mostly mark wrong answers (run 1 final answers, wrong:correct):
+# two drivers 21:1, undriven 7:0, blocking `=` in clocked logic 39:7.
+SHARP_LINT = frozenset({"MULTIDRIVEN", "MULTIDRIVENPROC", "UNDRIVEN", "BLKSEQ"})
+# Style-only codes left out of the lint (file name, unused signals, trailing newline).
+_LINT_OFF = ["-Wno-DECLFILENAME", "-Wno-EOFNEWLINE", "-Wno-UNUSEDSIGNAL", "-Wno-UNUSEDPARAM"]
+
+
+@functools.lru_cache(maxsize=4096)  # the same text is linted once (vote, pick and feedback all ask)
+def lint_warnings(dut_sv, timeout=60):
+    """Verilator -Wall lint of a lone DUT: tuple of (code, "dut.sv:line:col: message").
+
+    Only warnings are returned; Verilator's own errors (often constructs it does not support that
+    iverilog accepts) give nothing, so they never count against a candidate.
+    """
+    with tempfile.TemporaryDirectory() as td:
+        f = Path(td) / "dut.sv"
+        f.write_text(normalize_module_name(dut_sv))
+        try:
+            cp = subprocess.run(["verilator", "--lint-only", "-Wall", "-Wno-fatal", *_LINT_OFF,
+                                 "--top-module", "TopModule", str(f)],
+                                capture_output=True, text=True, timeout=timeout, errors='replace', cwd=td)
+        except subprocess.TimeoutExpired:
+            return ()
+        return tuple((m.group(1), m.group(2).replace(str(f), "dut.sv").strip())
+                     for m in re.finditer(r"^%Warning-(\w+): (.*)$", cp.stdout + cp.stderr, re.M))
+
+
+def lint_sharp(dut_sv):
+    """True if Verilator gives a warning from SHARP_LINT."""
+    return any(code in SHARP_LINT for code, _ in lint_warnings(dut_sv))
+
+
+def mismatched_cells(sv_out, py_out, outputs):
+    """(test, output) cells where Verilog and Python disagree; returns (cells, cells_compared).
+
+    A missing value (Verilog x/z, or a key the Python left out) never agrees, except a Verilog
+    x before that output first has a value: an unreset register is x until loaded, and Python
+    has no x. An output that is never anything but x stays a mismatch on every cell.
+    """
+    bad, total = [], 0
+    for name, _ in outputs:
+        first = next((i for i, row in enumerate(sv_out) if row.get(name) is not None), len(sv_out))
+        for i in range(first if first < len(sv_out) else 0, len(sv_out)):
+            total += 1
+            v, p = sv_out[i].get(name), py_out[i].get(name)
+            if v is None or v != p:
+                bad.append((i, name))
+    return bad, total
+
+
+def behaviour_vote(ref_sv, v_codes, p_codes, num_tests=300, seed=7, codes=(), lint=False):
     """Pick the Verilog whose simulated behaviour the most candidates share.
 
     Every V and every P runs on the same stimuli; V's with identical outputs
     form one group (pre-edge reads included). A group's score is its V count plus
     the number of P's that produce exactly its post-edge outputs; a group whose
-    outputs never change ranks below every other. Returns (v_index, p_index or
-    None, score), or None if no V simulates.
+    outputs never change ranks below every other. With lint=True a group whose every V has a
+    SHARP_LINT warning ranks below the clean ones next, and the group's first clean V is
+    returned. Returns (v_index, p_index or None, score), or None if no V simulates.
     """
     inputs, outputs = parse_ports(ref_sv)
     has_clk = any(n.lower() == 'clk' for n, _ in inputs)
@@ -358,29 +413,33 @@ def behaviour_vote(ref_sv, v_codes, p_codes, num_tests=300, seed=7, codes=()):
         out, err = sim(code, inputs, outputs, stimuli, has_clk, resets)
         return None if err else out
 
-    def post(out):  # what a P can be compared on: outputs after the edge
-        return json.dumps([{n: row.get(n) for n, _ in outputs} for row in out])
-
-    # Identical code gives identical output, so each distinct text is simulated once.
-    v_out = {c: run(simulate_verilog, normalize_module_name(c)) for c in set(v_codes)}
-    p_out = {c: run(simulate_python, c) for c in set(p_codes)}
-    groups, group_post, stuck = {}, {}, {}  # signature -> V indices / its post-edge part / outputs never move
+    # Identical code gives identical output, so each distinct text is simulated once, in parallel.
+    vs, ps = sorted(set(v_codes)), sorted(set(p_codes))
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        v_out = dict(zip(vs, pool.map(lambda c: run(simulate_verilog, normalize_module_name(c)), vs)))
+        p_out = dict(zip(ps, pool.map(lambda c: run(simulate_python, c), ps)))
+    groups, group_out, stuck = {}, {}, {}  # signature -> V indices / its outputs / outputs never move
     for i, c in enumerate(v_codes):
         if v_out[c] is not None:
             s = json.dumps(v_out[c], sort_keys=True)
             groups.setdefault(s, []).append(i)
-            group_post[s] = post(v_out[c])
+            group_out[s] = v_out[c]
             stuck[s] = bool(inputs) and len({json.dumps(r, sort_keys=True) for r in v_out[c]}) == 1
     if not groups:
         return None
-    p_hits = [None if p_out[c] is None else post(p_out[c]) for c in p_codes]
-    votes = lambda s: len(groups[s]) + p_hits.count(group_post[s])
+    # A P backs a group if it agrees on every post-edge output, by the same rule as cross_verify.
+    backs = {s: [p_out[c] is not None and not mismatched_cells(group_out[s], p_out[c], outputs)[0]
+                 for c in p_codes] for s in groups}
+    votes = lambda s: len(groups[s]) + sum(backs[s])
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        sharp = dict(zip(vs, pool.map(lint_sharp, vs))) if lint else dict.fromkeys(vs, False)
+    clean = {s: [i for i in groups[s] if not sharp[v_codes[i]]] for s in groups}
     # Outputs that never move although the module has inputs mean a stuck design (every such saved
     # pick in runs 1/10/11/12 was wrong), so it loses to any group whose outputs move.
     # Ties go to the group with more V's, then to the earliest candidate.
-    best = max(groups, key=lambda s: (not stuck[s], votes(s), len(groups[s]), -groups[s][0]))
-    p_idx = next((j for j, s in enumerate(p_hits) if s == group_post[best]), None)
-    return groups[best][0], p_idx, votes(best)
+    best = max(groups, key=lambda s: (not stuck[s], bool(clean[s]), votes(s), len(groups[s]), -groups[s][0]))
+    p_idx = next((j for j, ok in enumerate(backs[best]) if ok), None)
+    return (clean[best] or groups[best])[0], p_idx, votes(best)
 
 
 def cross_verify(ref_sv, dut_sv, dut_py, num_tests=30, seed=42, codes=()):
@@ -425,22 +484,21 @@ def cross_verify(ref_sv, dut_sv, dut_py, num_tests=30, seed=42, codes=()):
     if py_err:
         return {"match_rate": 0.0, "mismatches": [], "sv_error": None,
                 "py_error": py_err, "num_tests": num_tests, "has_clk": has_clk}
+    bad, total = mismatched_cells(sv_out, py_out, outputs)
+    mismatched = len(bad)
+    names = [n for n, _ in outputs]
     mismatches = []
-    total = 0
-    mismatched = 0
-    for i, (sv_row, py_row) in enumerate(zip(sv_out, py_out)):
-        for oname, _ in outputs:
-            total += 1
-            sv_v = sv_row.get(oname)
-            py_v = py_row.get(oname)
-            if sv_v != py_v:
-                mismatched += 1
-                if len(mismatches) < 5:
-                    mismatches.append({
-                        "test": i, "signal": oname,
-                        "verilog": sv_v, "python": py_v,
-                        "inputs": stimuli[i],
-                    })
+    for i, oname in sorted(bad, key=lambda c: (c[0], names.index(c[1])))[:5]:  # test order, then port order, as before
+        mismatches.append({
+            "test": i, "signal": oname,
+            "verilog": sv_out[i].get(oname), "python": py_out[i].get(oname),
+            "inputs": stimuli[i],
+            # the cycles just before, for feedback on sequential designs
+            "history": [{"test": j, "inputs": stimuli[j],
+                         "verilog": {n: sv_out[j].get(n) for n in names},
+                         "python": {n: py_out[j].get(n) for n in names}}
+                        for j in range(max(0, i - 4), i)] if has_clk else [],
+        })
     match_rate = 1.0 - (mismatched / total) if total > 0 else 0.0
     return {"match_rate": match_rate, "mismatches": mismatches,
             "sv_error": None, "py_error": None,

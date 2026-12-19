@@ -24,11 +24,11 @@ elapsed=$(( $(date +%s) - start ))
 
 "$PY" "$CM/paper_repro/run_stats.py" "$OUT" --elapsed "$elapsed" --parallel "$PAR" --price "${PRICE_PER_HOUR:-0}"
 
-# New-settings check: the vote and repair paths call the real models, which the fake-backend tests can't.
+# New-settings check: the vote, repair and lint paths call the real models, which the fake-backend tests can't.
 NEW=$OUT/vote_repair
 mkdir -p "$NEW"
 INPUT=$OUT/input.jsonl OUT_DIR=$NEW N_SAMPLES=1 PARALLEL=$PAR N_INNER=6 MAX_TURNS=1 \
-  CHIPMATE_VOTE=1 CHIPMATE_COMPILE_REPAIR=1 \
+  CHIPMATE_VOTE=1 CHIPMATE_COMPILE_REPAIR=1 CHIPMATE_LINT=1 CHIPMATE_LINT_PICK=1 \
   V_MODEL=core12345/ChipMATE-V-$SIZE P_MODEL=core12345/ChipMATE-P-$SIZE \
   "$PY" "$CM/paper_repro/vev2/vev2_framework.py" 2> >(tee "$NEW/stderr.log" >&2) | tee "$NEW/summary.txt"
 "$PY" "$CM/paper_repro/run_stats.py" "$NEW"

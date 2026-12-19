@@ -9,9 +9,9 @@ import argparse, collections, json, math, os
 # samples, n=3, t=3). Rough: assumes cost grows with samples x candidates x turns actually used.
 # Core-only plan: runs 3, 5, 7, 8, 9 are commented out in queue_4b.sh. Weights if restored: rtllm 50/156,
 # nobacktrack 1, n5t3 5/3, n3t5 1.3, repo 0.85.
-# Runs 1, 2, 4, 6 and 10-12 are done (commented out in queue_4b.sh); these are the runs still to do.
-# fsm_check: 304 items x 2 samples at run 10's settings (0.9 per 1,560 samples), FSM prompts a bit longer.
-QUEUE_4B = {'13 fsm_check': 0.4}
+# Runs 1, 2, 4, 6, 10-12 and 13 are done (commented out in queue_4b.sh); these are the runs still to do.
+# repair_build: 2,000 samples at paper settings (1 per 1,560); corpus items fail more often, so more turns.
+QUEUE_4B = {'14 repair_build': 1.5}
 
 
 def main():

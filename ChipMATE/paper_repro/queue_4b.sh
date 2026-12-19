@@ -39,7 +39,18 @@ RTLLM=../examples/rtllm_v2.jsonl
 # INPUT=$RW OUT_DIR=runs/4b_n6t1_vote        N_INNER=6 MAX_TURNS=1 CHIPMATE_VOTE=1                           python3 vev2/vev2_framework.py
 # INPUT=$RW OUT_DIR=runs/4b_n6t1_vote_repair N_INNER=6 MAX_TURNS=1 CHIPMATE_VOTE=1 CHIPMATE_COMPILE_REPAIR=1 python3 vev2/vev2_framework.py
 # INPUT=$RW OUT_DIR=runs/4b_paper_vote       CHIPMATE_VOTE=1                                                 python3 vev2/vev2_framework.py
-# 13. FSM difficulty check: the 304 verified memory FSMs, graded by their own testbench or reference (memory_src/fsm_check.py).
-#     Run 10's settings, 2 samples each (~30-40 min). Needs the committed verified_dataset.jsonl.gz.
+# 13 finished 2026-12-19 (results committed). FSM difficulty check on the 304 verified memory FSMs (memory_src/fsm_check.py).
+# OUT_DIR=runs/4b_fsm_check N_SAMPLES=2 N_INNER=6 MAX_TURNS=1 CHIPMATE_VOTE=1 python3 memory_src/fsm_check.py
 [ -f ../../data/memory_src/verified_dataset.jsonl ] || gunzip -k ../../data/memory_src/verified_dataset.jsonl.gz
-OUT_DIR=runs/4b_fsm_check N_SAMPLES=2 N_INNER=6 MAX_TURNS=1 CHIPMATE_VOTE=1 python3 memory_src/fsm_check.py
+# Next session: 14 -> 15 -> 16, about 5.2 h of GPU in all (~$9 at $1.76/h). Cut 16 first if short of time.
+# 14. Repair-record build pass (plan M4): 2,000 clean corpus items, paper settings, 1 sample (~2-2.5 h).
+#     Records are extracted afterwards on the Mac: python3 memory_src/build_repairs.py --extract runs/4b_repair_build
+OUT_DIR=runs/4b_repair_build N_SAMPLES=1 N_INNER=3 MAX_TURNS=3 python3 memory_src/build_repairs.py
+# 15-16. Verilator lint arms (need Verilator 5 from setup.sh; without it they stop at once and the queue moves on). Runs from here on use the 2026-12-19 harness
+#        fixes (leading-x skip, missing != agree), so compare with a baseline run on the same harness, not runs 1/10.
+#        Every candidate is saved (turn_logs[].v_codes): run 15 is one turn, so re-voting its candidates offline
+#        with lint=False gives its baseline on the same candidates, with no second GPU run.
+# 15. Lint pick on run 10's setup (~72 min)
+INPUT=$RW OUT_DIR=runs/4b_n6t1_vote_lintpick N_INNER=6 MAX_TURNS=1 CHIPMATE_VOTE=1 CHIPMATE_LINT_PICK=1 python3 vev2/vev2_framework.py
+# 16. Lint feedback at paper settings (~90 min)
+INPUT=$RW OUT_DIR=runs/4b_paper_lint         CHIPMATE_LINT=1                                         python3 vev2/vev2_framework.py

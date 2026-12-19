@@ -13,13 +13,16 @@ reported alongside the paper.
 from __future__ import annotations
 
 import os
+import re
+import shutil
+import subprocess
 import threading
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional
 
 from .backends import Backend
-from .cross_verify import behaviour_vote, compile_error, cross_verify, spec_codes
+from .cross_verify import behaviour_vote, compile_error, cross_verify, lint_sharp, lint_warnings, spec_codes
 from .feedback import format_p_feedback, format_v_feedback
 from .prompts import (
     build_p_prompt,
@@ -42,6 +45,15 @@ MEMORY = os.environ.get("CHIPMATE_MEMORY", "off")
 VOTE = bool(os.environ.get("CHIPMATE_VOTE"))
 # One repair call per Verilog candidate that does not compile, fed the iverilog error.
 COMPILE_REPAIR = bool(os.environ.get("CHIPMATE_COMPILE_REPAIR"))
+# Add Verilator lint warnings on the carried Verilog to its mismatch feedback (an arm; off = baseline).
+LINT = bool(os.environ.get("CHIPMATE_LINT"))
+# Rank candidates with a sharp Verilator warning (cross_verify.SHARP_LINT) below clean ones: a tie-break
+# after match rate in the best-pair pick, and below every clean group in the vote (an arm; off = baseline).
+LINT_PICK = bool(os.environ.get("CHIPMATE_LINT_PICK"))
+if LINT or LINT_PICK:  # fail before any GPU time is spent, not on every job
+    _ver = subprocess.run(["verilator", "--version"], capture_output=True, text=True).stdout if shutil.which("verilator") else ""
+    if not re.match(r"Verilator ([5-9]|\d\d)\.", _ver):
+        raise RuntimeError(f"CHIPMATE_LINT/CHIPMATE_LINT_PICK need Verilator 5 on PATH, found: {_ver.strip() or 'none'}")
 _LIBRARY = None
 _LIBRARY_LOCK = threading.Lock()
 
@@ -72,6 +84,13 @@ class TurnLog:
     best_v_so_far: str = ""
     best_mr_so_far: float = -1.0
     v_repaired: int = 0         # candidates that failed to compile and were replaced by a repair
+    # What the Verilog agent saw and wrote this turn, for repair records (plan M4)
+    v_carry_in: str = ""        # code given as its previous attempt ("" on turn 0)
+    v_feedback_in: str = ""     # feedback given on that code
+    v_codes: List[str] = field(default_factory=list)  # every candidate, after compile repair
+    p_carry_in: str = ""        # the same three for the Python agent
+    p_feedback_in: str = ""
+    p_codes: List[str] = field(default_factory=list)
 
 
 @dataclass
@@ -156,7 +175,7 @@ def run_problem(
         "v_err_carry": "", "p_err_carry": "",
         "matched": False, "turns": 0,
         "best_v": "", "best_p": "", "best_match_rate": -1.0,
-        "best_turn": -1, "best_pair_idx": -1,
+        "best_turn": -1, "best_pair_idx": -1, "best_clean": True,
         "turn_logs": [],
     }
 
@@ -166,6 +185,8 @@ def run_problem(
     all_p: List[str] = []
     for turn in range(max_turns):
         mem =lib_block if turn == 0 else ""
+        v_carry_in, v_feedback_in = state["v_carry"], state["v_err_carry"]
+        p_carry_in, p_feedback_in = state["p_carry"], state["p_err_carry"]
         v_prompt = build_v_prompt(
             question, turn,
             v_history=[state["v_carry"]] if state["v_carry"] else [],
@@ -217,20 +238,27 @@ def run_problem(
                 i = futs[f]
                 results[i] = f.result()
 
+        if LINT_PICK:
+            with ThreadPoolExecutor(max_workers=n) as pool:
+                clean = [not s for s in pool.map(lambda c: not c.startswith("We can not") and lint_sharp(c), v_codes)]
+        else:
+            clean = [True] * n
         best_i = -1
-        best_mr = -1.0
+        best_key = (-1.0, True)  # (rate, clean); with all-clean this is the old strict `mr > best_mr`
         for i, vr in enumerate(results):
-            mr = (vr or {}).get("match_rate", -1.0) or -1.0
-            if mr > best_mr:
-                best_mr = mr
+            key = ((vr or {}).get("match_rate", -1.0) or -1.0, clean[i])
+            if key > best_key:
+                best_key = key
                 best_i = i
+        best_mr = best_key[0]
 
         bv, bp = v_codes[best_i], p_codes[best_i]
         bverify = results[best_i] or {}
         state["turns"] = turn + 1
-        # Backtrack rule: update best only if the new pair strictly improves.
-        if best_mr > state["best_match_rate"]:
+        # Backtrack rule: update best only if the new pair strictly improves (clean beats sharp at equal rate).
+        if best_key > (state["best_match_rate"], state["best_clean"]):
             state["best_match_rate"] = best_mr
+            state["best_clean"] = clean[best_i]
             state["best_v"] = bv
             state["best_p"] = bp
             state["best_turn"] = turn
@@ -240,6 +268,11 @@ def run_problem(
         state["p_carry"] = bp if not bp.startswith("We can not") else state["p_carry"]
         state["v_err_carry"] = format_v_feedback(bverify) if bverify.get("match_rate", 0.0) < 1.0 else ""
         state["p_err_carry"] = format_p_feedback(bverify) if bverify.get("match_rate", 0.0) < 1.0 else ""
+        if LINT and state["v_err_carry"]:
+            warns = lint_warnings(bv) if not bv.startswith("We can not") else ()
+            if warns:
+                state["v_err_carry"] += "\nVerilator lint warnings on your code:\n" + "\n".join(
+                    f"  {code}: {msg}" for code, msg in warns[:8])
 
         turn_log = TurnLog(
             turn=turn, n=n, best_pair=best_i, best_match_rate=best_mr,
@@ -249,6 +282,8 @@ def run_problem(
             best_v_so_far=state["best_v"],
             best_mr_so_far=state["best_match_rate"],
             v_repaired=repaired,
+            v_carry_in=v_carry_in, v_feedback_in=v_feedback_in, v_codes=list(v_codes),
+            p_carry_in=p_carry_in, p_feedback_in=p_feedback_in, p_codes=list(p_codes),
         )
         state["turn_logs"].append(turn_log)
 
@@ -265,7 +300,7 @@ def run_problem(
         verilog = state["best_v"] or state["v_carry"] or ""
         python = state["best_p"] or state["p_carry"] or ""
     if VOTE and all_v:
-        pick = behaviour_vote(ref_sv, all_v, all_p, num_tests=num_verify_tests, seed=seed, codes=codes)
+        pick = behaviour_vote(ref_sv, all_v, all_p, num_tests=num_verify_tests, seed=seed, codes=codes, lint=LINT_PICK)
         if pick:  # None when no candidate simulates: keep the paper's pick
             verilog = all_v[pick[0]]
             python = all_p[pick[1]] if pick[1] is not None else python

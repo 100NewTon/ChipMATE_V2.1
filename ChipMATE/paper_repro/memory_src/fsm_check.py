@@ -28,11 +28,12 @@ import vev2_framework as vf  # noqa: E402  (gen_one, passk and the run settings)
 RTLLM = os.path.join(HERE, '..', '..', 'examples', 'rtllm_v2.jsonl')
 
 
-def load_items():
+def load_items(keep=lambda it: fsm_set.is_fsm(it['spec'], it['verilog'])):
+    """Verified items that `keep` accepts, with their top module, port list and size features."""
     rtllm = {r['task_id']: r for r in map(json.loads, open(RTLLM))}
     items = []
     for it in map(json.loads, open(fsm_set.VERIFIED)):
-        if not fsm_set.is_fsm(it['spec'], it['verilog']):
+        if not keep(it):
             continue
         ref = it['verilog']
         mods = re.findall(r'\bmodule\s+(\w+)', ref)
@@ -99,15 +100,16 @@ def summary(items, by_item, ref_ok):
     return '\n'.join(lines)
 
 
-def main():
-    items = load_items()
+def main(items=None, summarize=summary):
+    """Generate for every item (resumable), grade the final answers, write samples.jsonl and summary.txt."""
+    items = load_items() if items is None else items
     if os.environ.get('LIMIT'):
         items = items[:int(os.environ['LIMIT'])]
     with ThreadPoolExecutor(max_workers=os.cpu_count()) as pool:
         ref_verdicts = dict(zip((i['id'] for i in items), pool.map(lambda i: grade(i, i['verilog']), items)))
     ref_ok = {k: v == 'pass' for k, v in ref_verdicts.items()}
     bad = [k for k, v in ref_ok.items() if not v]
-    print(f'{len(items)} FSM items; reference fails its own grader here: {len(bad)} {bad[:20]}', file=sys.stderr)
+    print(f'{len(items)} items; reference fails its own grader here: {len(bad)} {bad[:20]}', file=sys.stderr)
     if '--refs' in sys.argv:
         print(collections.Counter(ref_verdicts.values()))
         return
@@ -141,7 +143,7 @@ def main():
             n += 1
             if n % 10 == 0:
                 sys.stderr.write(f'  [{n}/{len(jobs)}] {n / (time.time() - t0):.2f}/s last={it["id"]} v={verd}\n')
-    text = summary(items, by_item, ref_ok)
+    text = summarize(items, by_item, ref_ok)
     open(os.path.join(vf.OUT_DIR, 'summary.txt'), 'w').write(text + '\n')
     print(text)
 
