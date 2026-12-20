@@ -1,0 +1,50 @@
+config: input=/home/ChipMATE_v2/ChipMATE/paper_repro/runs/smoke_4B_20261219_211423/input.jsonl out=/home/ChipMATE_v2/ChipMATE/paper_repro/runs/smoke_4B_20261219_211423 V=core12345/ChipMATE-V-4B P=core12345/ChipMATE-P-4B n_samples=2 n_inner=3 max_turns=3 verify_tests=1000 temp=1.0 max_tokens=4096 no_backtrack=False memory=off lib_min_score=0 vote=False compile_repair=False lint=False lint_pick=False feedback_history=False retry_fresh=False retry_memory=off
+VEv2 framework REWORDED_V2 (no perturb, temp=1.0): 16 problems × 2 samples
+  32 jobs todo (resume 0)
+  [10/32] rate=0.32/s eta=69s last=Prob011_norgate s=1 v=pass
+  [20/32] rate=0.41/s eta=29s last=Prob111_fsm2s s=1 v=pass
+  [30/32] rate=0.26/s eta=8s last=Prob141_count_clock s=1 v=compile_fail
+
+V=core12345/ChipMATE-V-4B n_inner=3 max_turns=3 verify_tests=1000 temp=1.0 input=input.jsonl
+  problems with samples: 16/16; generations failed this run: 0 (not saved; re-run to retry)
+  official testbench, all problems:        pass@1=68.8%  pass@5=75.0%  over 16 problems
+  official testbench, reference passes:    pass@1=68.8%  pass@5=75.0%  over 16 problems
+  repo random testbench (synth_tb):        pass@1=71.9%  pass@5=75.0%  over 16 problems
+  paper: Agents-4B 75.0 / 76.3, Agents-9B 80.1 / 82.4
+
+== /home/ChipMATE_v2/ChipMATE/paper_repro/runs/smoke_4B_20261219_211423
+samples saved: 32 over 16 problems; generation failures in log: 0
+official verdicts: {'pass': 22, 'mismatch': 8, 'compile_fail': 2}
+random-testbench verdicts: {'pass': 23, 'mismatch': 7, 'compile_fail': 2}
+agents agreed (matched): 22/32; of those, wrong by the official testbench: 3
+average turns used: 1.72
+model responses cut off at max_tokens: 0/330 (0.0%)
+compile repairs that returned code: 0; final answers that do not compile: 2/32
+CHECK: looks fine
+
+estimate (rough; from 32 jobs in 2.1 min at PARALLEL=32):
+  one paper-settings VerilogEval run: 1.7 h
+  whole queue_4b.sh (2 runs): 4.7 h  ~ 394 at 84.24/h
+    run 17 full: 2.4 h
+    run 18 v6e (control): 2.3 h
+config: input=/home/ChipMATE_v2/ChipMATE/paper_repro/runs/smoke_4B_20261219_211423/input.jsonl out=/home/ChipMATE_v2/ChipMATE/paper_repro/runs/smoke_4B_20261219_211423/full V=core12345/ChipMATE-V-4B P=core12345/ChipMATE-P-4B n_samples=1 n_inner=6 max_turns=2 verify_tests=1000 temp=1.0 max_tokens=4096 no_backtrack=False memory=library_verified lib_min_score=63.6 vote=True compile_repair=False lint=False lint_pick=False feedback_history=False retry_fresh=True retry_memory=repairs
+VEv2 framework REWORDED_V2 (no perturb, temp=1.0): 16 problems × 1 samples
+  16 jobs todo (resume 0)
+  [10/16] rate=0.21/s eta=28s last=Prob031_dff s=0 v=pass
+
+V=core12345/ChipMATE-V-4B n_inner=6 max_turns=2 verify_tests=1000 temp=1.0 input=input.jsonl
+  problems with samples: 16/16; generations failed this run: 0 (not saved; re-run to retry)
+  official testbench, all problems:        pass@1=75.0%  pass@5=75.0%  over 16 problems
+  official testbench, reference passes:    pass@1=75.0%  pass@5=75.0%  over 16 problems
+  repo random testbench (synth_tb):        pass@1=75.0%  pass@5=75.0%  over 16 problems
+  paper: Agents-4B 75.0 / 76.3, Agents-9B 80.1 / 82.4
+
+== /home/ChipMATE_v2/ChipMATE/paper_repro/runs/smoke_4B_20261219_211423/full
+samples saved: 16 over 16 problems; generation failures in log: 0
+official verdicts: {'pass': 12, 'mismatch': 3, 'compile_fail': 1}
+random-testbench verdicts: {'pass': 12, 'mismatch': 3, 'compile_fail': 1}
+agents agreed (matched): 12/16; of those, wrong by the official testbench: 1
+average turns used: 1.25
+model responses cut off at max_tokens: 0/240 (0.0%)
+compile repairs that returned code: 0; final answers that do not compile: 1/16
+CHECK: looks fine

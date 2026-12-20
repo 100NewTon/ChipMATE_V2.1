@@ -58,20 +58,21 @@ RTLLM=../examples/rtllm_v2.jsonl
 # 16. Lint feedback at paper settings (~90 min); compare with B0
 # INPUT=$RW OUT_DIR=runs/4b_paper_lint         CHIPMATE_LINT=1                                         python3 vev2/vev2_framework.py
 
-# Next session (paper run): 17 -> 18, about 3.8 h of GPU (~₹320 at ₹84/h). Cut 18 if short of money.
+# 17 and 18 finished 2026-12-20 (results committed): 18 = 69.9, 17 = 62.8 (memory hurt). Settings kept below for reference.
+# Original plan: 17 -> 18.
 # Settings from the 2026-12-19 analysis: 6 candidates with the vote (+5.5 over paper settings), lint off (no gain),
 # a fresh second round of 6 only for samples whose agents didn't agree (simulated +4.7), memory frozen before the run:
 #   library cards on both rounds (data/memory_src/library.jsonl: 14,520 verified VeriCoder + VeriThoughts items,
 #   RTLLM v2 and ChipBench dropped, dev hold-out excluded), shown only when the BM25 match is at least the dev slice's
 #   lower quartile (63.6; 57 of 156 VerilogEval specs get a card), and the top-2 repair records from run 14 in the
 #   second round's Verilog prompt (data/memory_src/repair_records.jsonl, 251 records).
-LIB=../../data/memory_src/library.jsonl
-REP=../../data/memory_src/repair_records.jsonl
-[ -f $LIB ] || gunzip -k $LIB.gz
-[ -f $REP ] || gunzip -k $REP.gz
-V6E="N_INNER=6 MAX_TURNS=2 CHIPMATE_VOTE=1 CHIPMATE_RETRY_FRESH=1"
+# LIB=../../data/memory_src/library.jsonl
+# REP=../../data/memory_src/repair_records.jsonl
+# [ -f $LIB ] || gunzip -k $LIB.gz
+# [ -f $REP ] || gunzip -k $REP.gz
+# V6E="N_INNER=6 MAX_TURNS=2 CHIPMATE_VOTE=1 CHIPMATE_RETRY_FRESH=1"
 # 17. Full system: vote + second round + library cards + repair records (~1.9 h)
-env $V6E CHIPMATE_MEMORY=library_verified CHIPMATE_LIBRARY=$LIB CHIPMATE_LIB_MIN_SCORE=63.6 \
-  CHIPMATE_RETRY_MEMORY=repairs CHIPMATE_REPAIRS=$REP INPUT=$RW OUT_DIR=runs/4b_full python3 vev2/vev2_framework.py
+# env $V6E CHIPMATE_MEMORY=library_verified CHIPMATE_LIBRARY=$LIB CHIPMATE_LIB_MIN_SCORE=63.6 \
+#   CHIPMATE_RETRY_MEMORY=repairs CHIPMATE_REPAIRS=$REP INPUT=$RW OUT_DIR=runs/4b_full python3 vev2/vev2_framework.py
 # 18. Control: the same without memory, so the paper can split the gain into second round vs memory (~1.9 h)
-env $V6E INPUT=$RW OUT_DIR=runs/4b_v6e python3 vev2/vev2_framework.py
+# env $V6E INPUT=$RW OUT_DIR=runs/4b_v6e python3 vev2/vev2_framework.py

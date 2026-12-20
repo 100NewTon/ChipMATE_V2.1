@@ -33,7 +33,7 @@ def card_codes():
     from chipmate.memory import Library
     lib = Library(LIB, tiers=('verified',))
     out = {}
-    for l in open(fsm_set.VE):
+    for l in open(os.path.join(HERE, '..', 'examples', 'verilogeval_v2_reworded_v2.jsonl')):  # the specs the runs see
         p = json.loads(l)
         b = lib.block(p['question'], 63.6, 1500)
         if b:
