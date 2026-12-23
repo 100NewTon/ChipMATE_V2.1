@@ -31,6 +31,39 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from typing import List, Optional
 
+# Decoding settings for the openai-compat backend, read once per process. Unset = not sent, as in every run before 2026-12-23.
+TOP_K = os.environ.get("CHIPMATE_TOP_K")            # vLLM's top_k; -1 switches it off explicitly
+LOGPROBS = bool(os.environ.get("CHIPMATE_LOGPROBS"))  # also ask for each generated token's log-probability
+
+
+class Answer(str):
+    """A completion that remembers how it was generated. It is the plain text everywhere else."""
+
+    stats: dict        # tokens, secs, cut (hit max_tokens)
+    logprobs: list     # (token bytes, log-probability) per generated token; empty unless LOGPROBS
+
+
+def answer_stats(text: str, code: str) -> Optional[dict]:
+    """What a run saves about one answer: its stats plus, with LOGPROBS, the mean and lowest token log-probability
+    of the whole answer and the mean over the tokens of `code`. None for a backend that returns plain strings."""
+    if not isinstance(text, Answer):
+        return None
+    out = dict(text.stats)
+    if text.logprobs:
+        lps = [lp for _, lp in text.logprobs]
+        out.update(lp_mean=round(sum(lps) / len(lps), 4), lp_min=round(min(lps), 4), lp_code=None)
+        raw, at = text.encode(), text.rfind(code) if code else -1
+        # Token positions are only valid if the tokens spell the text; a trailing stop token is fine.
+        if at >= 0 and b"".join(b for b, _ in text.logprobs).startswith(raw):
+            lo = len(text[:at].encode())
+            hi, pos, inside = lo + len(code.encode()), 0, []
+            for b, lp in text.logprobs:
+                if pos < hi and pos + len(b) > lo:
+                    inside.append(lp)
+                pos += len(b)
+            out["lp_code"] = round(sum(inside) / len(inside), 4)
+    return out
+
 
 class Backend:
     """Abstract backend interface."""
@@ -75,13 +108,24 @@ class OpenAICompatBackend(Backend):
             kwargs["max_tokens"] = max(max_tokens, 32768)
         else:
             kwargs.update(temperature=temperature, top_p=0.95, max_tokens=max_tokens)
+            if TOP_K:
+                kwargs["extra_body"] = {"top_k": int(TOP_K)}
+            if LOGPROBS:
+                kwargs["logprobs"] = True
         last_err: Optional[Exception] = None
         for i in range(self.max_retries):
             try:
+                t0 = time.time()
                 r = self._client.chat.completions.create(**kwargs)
                 if r.choices[0].finish_reason == "length":
                     print("[chipmate] response truncated at max_tokens", file=sys.stderr, flush=True)
-                return r.choices[0].message.content or ""
+                a = Answer(r.choices[0].message.content or "")
+                a.stats = {"tokens": r.usage.completion_tokens if r.usage else None,
+                           "secs": round(time.time() - t0, 2), "cut": r.choices[0].finish_reason == "length"}
+                lp = getattr(r.choices[0], "logprobs", None)
+                a.logprobs = [(bytes(t.bytes) if t.bytes is not None else t.token.encode(), t.logprob)
+                              for t in (lp.content if lp and lp.content else [])]
+                return a
             except Exception as e:
                 last_err = e
                 time.sleep(2 ** i)

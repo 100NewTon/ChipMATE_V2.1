@@ -108,6 +108,25 @@ rsync -avz -e "ssh -p <PORT>" root@<HOST>:'ChipMATE_v2/{env_versions.txt,grader_
 **C7. Destroy the instance** in the provider's dashboard once everything is copied back. Some
 providers keep charging for a stopped machine's disk.
 
+## Temperature and top_k calibration
+
+Finds the decoding settings for the run 18 setup on held-out VeriThoughts problems (design and rules: the top of
+`ChipMATE/paper_repro/calibrate.py`). Do C1 to C3 first, then, inside tmux:
+
+GPU:
+```bash
+gunzip -k data/memory_src/verified_dataset.jsonl.gz
+cd ChipMATE/paper_repro && PY=~/venv/bin/python
+$PY calibrate.py run timing --price <hourly price> ; $PY calibrate.py report timing   # cost per run, size of round 2
+$PY calibrate.py run round1 ; $PY calibrate.py report round1                          # 6 settings x 250 problems
+$PY calibrate.py run round2 ; $PY calibrate.py report round2                          # best new one against the current
+$PY calibrate.py run final  ; $PY calibrate.py report final                           # VerilogEval, only after a switch
+```
+Progress at any moment, from any shell: `~/venv/bin/python calibrate.py status`. Each run also rewrites `runs/calib/status.txt`
+every minute and adds a line to `runs/calib/progress.jsonl`; every job start and end is in `runs/calib/<round>/<setting>/events.jsonl`.
+If a run stops, repeat the same command: finished samples are kept. If P's requests queue while V's cache has room,
+restart the servers with e.g. `GPU_UTIL_V=0.40 GPU_UTIL_P=0.52`.
+
 ## Later: the 9B pair (same machine or a new one)
 
 GPU:

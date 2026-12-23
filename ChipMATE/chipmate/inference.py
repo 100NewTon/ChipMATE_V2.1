@@ -21,7 +21,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional
 
-from .backends import Backend
+from .backends import Backend, answer_stats
 from .cross_verify import behaviour_vote, compile_error, cross_verify, lint_sharp, lint_warnings, spec_codes
 from .feedback import format_p_feedback, format_v_feedback
 from .prompts import (
@@ -106,6 +106,9 @@ class TurnLog:
     p_carry_in: str = ""        # the same three for the Python agent
     p_feedback_in: str = ""
     p_codes: List[str] = field(default_factory=list)
+    # Per answer (backends.answer_stats): tokens, secs, cut, and log-probabilities when logged. Before compile repair.
+    v_stats: List[Optional[dict]] = field(default_factory=list)
+    p_stats: List[Optional[dict]] = field(default_factory=list)
 
 
 @dataclass
@@ -228,6 +231,9 @@ def run_problem(
         v_codes = [extract_verilog(t or "") or _INVALID_V for t in v_outs]
         p_codes = [extract_python(t or "") or _INVALID_P for t in p_outs]
 
+        v_stats = [answer_stats(t, c) for t, c in zip(v_outs, v_codes)]
+        p_stats = [answer_stats(t, c) for t, c in zip(p_outs, p_codes)]
+
         repaired = 0
         if COMPILE_REPAIR:
             with ThreadPoolExecutor(max_workers=n) as pool:
@@ -302,6 +308,7 @@ def run_problem(
             v_repaired=repaired,
             v_carry_in=v_carry_in, v_feedback_in=v_feedback_in, v_codes=list(v_codes),
             p_carry_in=p_carry_in, p_feedback_in=p_feedback_in, p_codes=list(p_codes),
+            v_stats=v_stats, p_stats=p_stats,
         )
         state["turn_logs"].append(turn_log)
 

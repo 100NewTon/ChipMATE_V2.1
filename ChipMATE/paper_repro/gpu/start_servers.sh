@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Serve the Verilog agent on :8001 and the Python agent on :8002, both on GPU 0.
 # Usage:  bash start_servers.sh [4B|9B]     Stop both:  bash start_servers.sh stop
+# Memory share per server: GPU_UTIL_V and GPU_UTIL_P (default 0.45 each; together at most about 0.92). Give P more if its
+# requests queue while V has free cache: calibrate.py status shows both.
 # Logs: logs/vllm_V.log and logs/vllm_P.log in the repo root.
 set -euo pipefail
 SIZE=${1:-4B}
@@ -30,10 +32,11 @@ wait_ready() {  # port pid logfile
 # One at a time: two servers measuring free GPU memory at the same moment can both over-allocate.
 for pair in "V 8001" "P 8002"; do
   set -- $pair
+  util=GPU_UTIL_$1
   echo "starting ChipMATE-$1-$SIZE on :$2"
   HF_HUB_OFFLINE=1 nohup "$VENV/bin/vllm" serve "core12345/ChipMATE-$1-$SIZE" --port "$2" \
     --max-model-len "${MAX_MODEL_LEN:-16384}" --dtype bfloat16 \
-    --gpu-memory-utilization "${GPU_UTIL:-0.45}" ${EXTRA_VLLM_ARGS:-} >"$LOGS/vllm_$1.log" 2>&1 &
+    --gpu-memory-utilization "${!util:-${GPU_UTIL:-0.45}}" ${EXTRA_VLLM_ARGS:-} >"$LOGS/vllm_$1.log" 2>&1 &
   wait_ready "$2" $! "$LOGS/vllm_$1.log"
 done
 nvidia-smi --query-gpu=memory.used,memory.total --format=csv
