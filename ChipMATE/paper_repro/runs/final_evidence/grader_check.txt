@@ -1,0 +1,7 @@
+VerilogEval: 155/156 references pass; 156/156 jsonl ref_sv identical to dataset _ref.sv
+RTLLM: 47/50 references pass
+References that fail their own testbench here (no candidate can pass these; the drivers also report pass@k without them): [('Prob099_m2014_q6c', 'compile_fail'), ('radix2_div', 'mismatch'), ('ring_counter', 'mismatch'), ('clkgenerator', 'mismatch')]
+  wrong candidate "vev2 zero driven 1": mismatch
+  wrong candidate "vev2 garbage": no_code
+  wrong candidate "rtllm adder_8bit subtracts": mismatch
+OK: graders behave as expected

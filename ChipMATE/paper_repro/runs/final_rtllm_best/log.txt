@@ -1,0 +1,91 @@
+config: input=/home/ChipMATE_v2/ChipMATE/paper_repro/runs/final_evidence/rtllm44.jsonl out=/home/ChipMATE_v2/ChipMATE/paper_repro/runs/final_rtllm_best V=core12345/ChipMATE-V-4B P=core12345/ChipMATE-P-4B n_samples=5 n_inner=6 max_turns=2 verify_tests=1000 temp=1.0 max_tokens=4096 no_backtrack=False
+RTLLM framework CLEAN (no perturb, temp=1.0): 44 problems × 5 samples
+  220 jobs todo (resume 0)
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+  [10/220] rate=0.03/s eta=6024s last=adder_16bit s=2 v=pass
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+  [20/220] rate=0.05/s eta=4090s last=adder_bcd s=3 v=pass
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+  [30/220] rate=0.06/s eta=3333s last=comparator_4bit s=0 v=pass
+[chipmate] response truncated at max_tokens
+  [40/220] rate=0.06/s eta=3118s last=adder_pipe_64bit s=4 v=compile_fail
+  [50/220] rate=0.06/s eta=2723s last=multi_8bit s=4 v=pass
+  [60/220] rate=0.06/s eta=2609s last=multi_booth_8bit s=4 v=pass
+  [70/220] rate=0.06/s eta=2324s last=multi_pipe_8bit s=4 v=mismatch
+[chipmate] response truncated at max_tokens
+  [80/220] rate=0.06/s eta=2235s last=sub_64bit s=1 v=pass
+  [90/220] rate=0.07/s eta=1976s last=JC_counter s=2 v=pass
+[chipmate] response truncated at max_tokens
+  [100/220] rate=0.07/s eta=1721s last=up_down_counter s=0 v=pass
+  [110/220] rate=0.07/s eta=1567s last=LFSR s=2 v=pass
+  [120/220] rate=0.07/s eta=1402s last=right_shifter s=1 v=pass
+  [130/220] rate=0.07/s eta=1224s last=freq_divbyeven s=0 v=pass
+  [140/220] rate=0.07/s eta=1089s last=barrel_shifter s=3 v=pass
+  [150/220] rate=0.08/s eta=916s last=freq_divbyodd s=1 v=pass
+  [160/220] rate=0.08/s eta=767s last=pulse_detect s=1 v=pass
+  [170/220] rate=0.08/s eta=648s last=serial2parallel s=4 v=mismatch
+  [180/220] rate=0.08/s eta=512s last=width_8to16 s=3 v=pass
+  [190/220] rate=0.08/s eta=381s last=RAM s=4 v=pass
+  [200/220] rate=0.08/s eta=256s last=pe s=0 v=pass
+  [210/220] rate=0.08/s eta=128s last=signal_generator s=0 v=pass
+  [220/220] rate=0.08/s eta=0s last=square_wave s=4 v=pass
+
+V=core12345/ChipMATE-V-4B n_inner=6 max_turns=2 verify_tests=1000 temp=1.0 input=rtllm44.jsonl
+  problems with samples: 44/44; generations failed this run: 0 (not saved; re-run to retry)
+  official testbench, all problems:        pass@1=83.2%  pass@5=88.6%  over 44 problems
+  official testbench, reference passes:    pass@1=83.2%  pass@5=88.6%  over 44 problems
+  repo random testbench (synth_tb):        pass@1=69.7%  pass@5=72.4%  over 29 problems
+  paper: Agents-4B 74.6 / 77.3, Agents-9B 75.8 / 77.3
+config: input=/home/ChipMATE_v2/ChipMATE/paper_repro/runs/final_evidence/rtllm44.jsonl out=/home/ChipMATE_v2/ChipMATE/paper_repro/runs/final_rtllm_best V=core12345/ChipMATE-V-4B P=core12345/ChipMATE-P-4B n_samples=10 n_inner=6 max_turns=2 verify_tests=1000 temp=1.0 max_tokens=4096 no_backtrack=False
+RTLLM framework CLEAN (no perturb, temp=1.0): 44 problems × 10 samples
+  220 jobs todo (resume 220)
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+  [10/220] rate=0.03/s eta=6498s last=accu s=6 v=pass
+  [20/220] rate=0.05/s eta=4137s last=adder_bcd s=7 v=pass
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+  [30/220] rate=0.06/s eta=3425s last=adder_bcd s=9 v=pass
+[chipmate] response truncated at max_tokens
+  [40/220] rate=0.05/s eta=3284s last=adder_pipe_64bit s=6 v=pass
+  [50/220] rate=0.06/s eta=2766s last=multi_8bit s=8 v=pass
+  [60/220] rate=0.06/s eta=2566s last=multi_booth_8bit s=9 v=pass
+  [70/220] rate=0.06/s eta=2454s last=multi_pipe_8bit s=8 v=mismatch
+[chipmate] response truncated at max_tokens
+  [80/220] rate=0.06/s eta=2180s last=sub_64bit s=5 v=pass
+  [90/220] rate=0.07/s eta=1899s last=JC_counter s=9 v=pass
+  [100/220] rate=0.07/s eta=1669s last=float_multi s=6 v=mismatch
+[chipmate] response truncated at max_tokens
+  [110/220] rate=0.07/s eta=1552s last=LFSR s=7 v=pass
+  [120/220] rate=0.07/s eta=1396s last=right_shifter s=6 v=pass
+[chipmate] response truncated at max_tokens
+  [130/220] rate=0.07/s eta=1220s last=freq_divbyeven s=7 v=pass
+[chipmate] response truncated at max_tokens
+  [140/220] rate=0.07/s eta=1072s last=barrel_shifter s=8 v=mismatch
+  [150/220] rate=0.08/s eta=907s last=edge_detect s=7 v=pass
+  [160/220] rate=0.08/s eta=762s last=pulse_detect s=7 v=pass
+  [170/220] rate=0.08/s eta=642s last=serial2parallel s=9 v=mismatch
+  [180/220] rate=0.08/s eta=524s last=width_8to16 s=6 v=pass
+  [190/220] rate=0.08/s eta=383s last=ROM s=5 v=pass
+  [200/220] rate=0.08/s eta=254s last=pe s=5 v=pass
+  [210/220] rate=0.08/s eta=129s last=alu s=7 v=mismatch
+[chipmate] response truncated at max_tokens
+  [220/220] rate=0.08/s eta=0s last=alu s=5 v=mismatch
+
+V=core12345/ChipMATE-V-4B n_inner=6 max_turns=2 verify_tests=1000 temp=1.0 input=rtllm44.jsonl
+  problems with samples: 44/44; generations failed this run: 0 (not saved; re-run to retry)
+  official testbench, all problems:        pass@1=83.9%  pass@5=89.5%  over 44 problems
+  official testbench, reference passes:    pass@1=83.9%  pass@5=89.5%  over 44 problems
+  repo random testbench (synth_tb):        pass@1=69.7%  pass@5=72.1%  over 29 problems
+  paper: Agents-4B 74.6 / 77.3, Agents-9B 75.8 / 77.3

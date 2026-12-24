@@ -1,0 +1,162 @@
+config: input=/home/ChipMATE_v2/ChipMATE/paper_repro/runs/final_evidence/changed.jsonl out=/home/ChipMATE_v2/ChipMATE/paper_repro/runs/final_changed V=core12345/ChipMATE-V-4B P=core12345/ChipMATE-P-4B n_samples=10 n_inner=6 max_turns=2 verify_tests=1000 temp=1.0 top_k=not sent logprobs=False max_tokens=4096 no_backtrack=False memory=off lib_min_score=0 vote=True compile_repair=False lint=False lint_pick=False feedback_history=False retry_fresh=True retry_memory=off
+VEv2 framework REWORDED_V2 (no perturb, temp=1.0): 64 problems × 10 samples
+  640 jobs todo (resume 0)
+  [10/640] rate=0.18/s eta=3587s last=Prob035_count1to10__orig s=2 v=pass
+  [20/640] rate=0.27/s eta=2337s last=Prob035_count1to10__twin s=4 v=mismatch
+  [30/640] rate=0.32/s eta=1916s last=Prob046_dff8p__twin s=4 v=pass
+  [40/640] rate=0.33/s eta=1841s last=Prob056_ece241_2013_q7__orig s=1 v=pass
+  [50/640] rate=0.29/s eta=2028s last=Prob056_ece241_2013_q7__twin s=8 v=pass
+  [60/640] rate=0.31/s eta=1892s last=Prob067_countslow__twin s=1 v=pass
+  [70/640] rate=0.34/s eta=1689s last=Prob056_ece241_2013_q7__twin s=0 v=pass
+  [80/640] rate=0.33/s eta=1720s last=Prob067_countslow__orig s=9 v=mismatch
+  [90/640] rate=0.30/s eta=1806s last=Prob075_counter_2bc__orig s=5 v=pass
+  [100/640] rate=0.31/s eta=1760s last=Prob075_counter_2bc__twin s=4 v=pass
+  [110/640] rate=0.32/s eta=1670s last=Prob074_ece241_2014_q4__twin s=2 v=mismatch
+  [120/640] rate=0.28/s eta=1874s last=Prob075_counter_2bc__twin s=7 v=pass
+  [130/640] rate=0.28/s eta=1824s last=Prob079_fsm3onehot__orig s=7 v=pass
+  [140/640] rate=0.28/s eta=1780s last=Prob079_fsm3onehot__twin s=8 v=mismatch
+  [150/640] rate=0.26/s eta=1870s last=Prob082_lfsr32__twin s=1 v=mismatch
+  [160/640] rate=0.26/s eta=1843s last=Prob084_ece241_2013_q12__orig s=2 v=pass
+  [170/640] rate=0.27/s eta=1773s last=Prob085_shift4__orig s=1 v=pass
+  [180/640] rate=0.27/s eta=1701s last=Prob085_shift4__orig s=6 v=pass
+  [190/640] rate=0.27/s eta=1649s last=Prob085_shift4__twin s=3 v=mismatch
+  [200/640] rate=0.26/s eta=1706s last=Prob088_ece241_2014_q5b__orig s=0 v=mismatch
+  [210/640] rate=0.25/s eta=1695s last=Prob086_lfsr5__orig s=7 v=mismatch
+  [220/640] rate=0.26/s eta=1633s last=Prob086_lfsr5__twin s=9 v=mismatch
+  [230/640] rate=0.26/s eta=1589s last=Prob086_lfsr5__twin s=1 v=mismatch
+  [240/640] rate=0.24/s eta=1685s last=Prob088_ece241_2014_q5b__twin s=9 v=mismatch
+  [250/640] rate=0.23/s eta=1666s last=Prob091_2012_q2b__twin s=3 v=mismatch
+  [260/640] rate=0.23/s eta=1660s last=Prob091_2012_q2b__orig s=7 v=mismatch
+[chipmate] response truncated at max_tokens
+  [270/640] rate=0.22/s eta=1652s last=Prob091_2012_q2b__twin s=0 v=mismatch
+[chipmate] response truncated at max_tokens
+  [280/640] rate=0.23/s eta=1599s last=Prob105_rotate100__twin s=4 v=pass
+  [290/640] rate=0.22/s eta=1568s last=Prob107_fsm1s__orig s=3 v=pass
+  [300/640] rate=0.23/s eta=1501s last=Prob107_fsm1s__orig s=9 v=pass
+  [310/640] rate=0.23/s eta=1460s last=Prob107_fsm1s__orig s=0 v=pass
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+  [320/640] rate=0.22/s eta=1464s last=Prob107_fsm1s__twin s=9 v=pass
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+  [330/640] rate=0.22/s eta=1416s last=Prob110_fsm2__orig s=5 v=pass
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+  [340/640] rate=0.22/s eta=1376s last=Prob110_fsm2__twin s=4 v=mismatch
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+  [350/640] rate=0.21/s eta=1355s last=Prob108_rule90__orig s=8 v=pass
+[chipmate] response truncated at max_tokens
+  [360/640] rate=0.21/s eta=1311s last=Prob115_shift18__orig s=1 v=mismatch
+[chipmate] response truncated at max_tokens
+  [370/640] rate=0.21/s eta=1272s last=Prob119_fsm3__orig s=1 v=pass
+[chipmate] response truncated at max_tokens
+  [380/640] rate=0.21/s eta=1220s last=Prob115_shift18__orig s=3 v=pass
+  [390/640] rate=0.21/s eta=1176s last=Prob119_fsm3__orig s=3 v=pass
+  [400/640] rate=0.21/s eta=1149s last=Prob119_fsm3__twin s=2 v=pass
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+  [410/640] rate=0.21/s eta=1113s last=Prob121_2014_q3bfsm__twin s=4 v=pass
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+  [420/640] rate=0.20/s eta=1075s last=Prob121_2014_q3bfsm__twin s=9 v=pass
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+  [430/640] rate=0.20/s eta=1048s last=Prob127_lemmings1__twin s=0 v=mismatch
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+  [440/640] rate=0.20/s eta=1013s last=Prob127_lemmings1__orig s=0 v=mismatch
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+  [450/640] rate=0.20/s eta=967s last=Prob127_lemmings1__twin s=1 v=mismatch
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+  [460/640] rate=0.20/s eta=916s last=Prob127_lemmings1__twin s=5 v=mismatch
+  [470/640] rate=0.20/s eta=862s last=Prob128_fsm_ps2__orig s=7 v=mismatch
+  [480/640] rate=0.20/s eta=806s last=Prob128_fsm_ps2__twin s=0 v=mismatch
+  [490/640] rate=0.20/s eta=745s last=Prob128_fsm_ps2__twin s=6 v=compile_fail
+  [500/640] rate=0.20/s eta=693s last=Prob138_2012_q2fsm__orig s=1 v=pass
+  [510/640] rate=0.20/s eta=644s last=Prob138_2012_q2fsm__twin s=7 v=pass
+[chipmate] response truncated at max_tokens
+  [520/640] rate=0.20/s eta=613s last=Prob138_2012_q2fsm__twin s=3 v=pass
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+  [530/640] rate=0.19/s eta=569s last=Prob140_fsm_hdlc__twin s=2 v=mismatch
+  [540/640] rate=0.19/s eta=521s last=Prob140_fsm_hdlc__orig s=5 v=pass
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+  [550/640] rate=0.19/s eta=475s last=Prob141_count_clock__orig s=9 v=mismatch
+[chipmate] response truncated at max_tokens
+  [560/640] rate=0.18/s eta=434s last=Prob142_lemmings2__orig s=3 v=mismatch
+[chipmate] response truncated at max_tokens
+  [570/640] rate=0.18/s eta=384s last=Prob142_lemmings2__twin s=4 v=mismatch
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+  [580/640] rate=0.18/s eta=333s last=Prob142_lemmings2__twin s=8 v=mismatch
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+  [590/640] rate=0.17/s eta=290s last=Prob143_fsm_onehot__orig s=5 v=mismatch
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+  [600/640] rate=0.17/s eta=234s last=Prob143_fsm_onehot__twin s=4 v=mismatch
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+  [610/640] rate=0.17/s eta=178s last=Prob144_conwaylife__twin s=1 v=mismatch
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+  [620/640] rate=0.16/s eta=122s last=Prob150_review2015_fsmonehot__orig s=0 v=mismatch
+  [630/640] rate=0.16/s eta=61s last=Prob150_review2015_fsmonehot__orig s=9 v=mismatch
+[chipmate] response truncated at max_tokens
+  [640/640] rate=0.17/s eta=0s last=Prob150_review2015_fsmonehot__twin s=9 v=mismatch
+
+V=core12345/ChipMATE-V-4B n_inner=6 max_turns=2 verify_tests=1000 temp=1.0 input=changed.jsonl
+  problems with samples: 64/64; generations failed this run: 0 (not saved; re-run to retry)
+  official testbench, all problems:        pass@1=44.1%  pass@5=59.4%  over 64 problems
+  official testbench, reference passes:    pass@1=44.1%  pass@5=59.4%  over 64 problems
+  repo random testbench (synth_tb):        pass@1=46.9%  pass@5=61.8%  over 64 problems
+  paper: Agents-4B 75.0 / 76.3, Agents-9B 80.1 / 82.4

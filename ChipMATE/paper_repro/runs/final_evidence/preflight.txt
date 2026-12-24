@@ -1,0 +1,12 @@
+156 original specs and references are identical to the VerilogEval v2 files
+57 reworded problems get a card
+64 changed and unchanged problems; each testbench tells the old design from the new one
+44 RTLLM problems are used; left out: radix2_div ring_counter fsm LIFObuffer calendar clkgenerator
+3b4ba2d91beadbaef02d031e958ae6ccff7d5c0a59ee22b1a6db032926d0e618 verilogeval_v2.jsonl
+14b9e1854df5017b890c4cd6f43337130ff52cb609574f401be635a40f0d7cc3 verilogeval_v2_reworded_v2.jsonl
+da66ad1084f54db659b72f47e8c8295993043dfbff066ef246d8ebe006005911 cards57.jsonl
+390f63e059cec416fa315fe8568be95589a75a9c04ceec1703f2e39ff17ae7cd changed.jsonl
+c016b732f4cfb67b10f0e7e17bab3b7b15fdb3ae5ec72e9b2107b4d8c88ca58a rtllm44.jsonl
+1996942f9eb190ae52f666f906da1e3b45e6234299875b3f12cd8de4bc3d45dc library.jsonl
+model V 7fbb17249a49d109787bbc024a7a21b83302a1c2
+model P cf59695163ad3e4b63bcc6c4eaa91b05fedc4a2e

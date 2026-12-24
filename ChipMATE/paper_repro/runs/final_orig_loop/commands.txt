@@ -1,0 +1,2 @@
+2026-12-24T11:07:09Z n=5 parallel=17 input=verilogeval_v2.jsonl N_INNER=3 MAX_TURNS=5
+2026-12-24T16:14:28Z n=10 parallel=17 input=verilogeval_v2.jsonl N_INNER=3 MAX_TURNS=5

@@ -1,0 +1,65 @@
+== 0/7 GPU driver
+NVIDIA A100-PCIE-40GB, 40960 MiB, 580.126.20
+== 1/7 system packages
+debconf: delaying package configuration, since apt-utils is not installed
+== 2/7 iverilog 13 (built from source, ~5 min)
+Icarus Verilog version 13.0 (stable) (v13_0)
+== 3/7 Verilator 5.054 (built from source, ~10 min)
+== 4/7 Python 3.12 + vLLM + chipmate (5-10 min)
+== 5/7 grader check (must end with OK)
+VerilogEval: 155/156 references pass; 156/156 jsonl ref_sv identical to dataset _ref.sv
+RTLLM: 47/50 references pass
+References that fail their own testbench here (no candidate can pass these; the drivers also report pass@k without them): [('Prob099_m2014_q6c', 'compile_fail'), ('radix2_div', 'mismatch'), ('ring_counter', 'mismatch'), ('clkgenerator', 'mismatch')]
+  wrong candidate "vev2 zero driven 1": mismatch
+  wrong candidate "vev2 garbage": no_code
+  wrong candidate "rtllm adder_8bit subtracts": mismatch
+OK: graders behave as expected
+== 6/7 download models: 4B
+Fetching 9 files:   0%|          | 0/9 [00:00<?, ?it/s]Fetching 9 files:  11%|█         | 1/9 [00:00<00:04,  1.98it/s]Fetching 9 files:  67%|██████▋   | 6/9 [00:00<00:00, 11.18it/s]Fetching 9 files:  89%|████████▉ | 8/9 [00:02<00:00,  2.79it/s]Fetching 9 files:  89%|████████▉ | 8/9 [00:20<00:00,  2.79it/s]Fetching 9 files: 100%|██████████| 9/9 [00:38<00:00,  7.27s/it]Fetching 9 files: 100%|██████████| 9/9 [00:38<00:00,  4.30s/it]
+/home/.cache/huggingface/hub/models--core12345--ChipMATE-V-4B/snapshots/7fbb17249a49d109787bbc024a7a21b83302a1c2
+Fetching 9 files:   0%|          | 0/9 [00:00<?, ?it/s]Fetching 9 files:  22%|██▏       | 2/9 [00:00<00:01,  4.05it/s]Fetching 9 files:  89%|████████▉ | 8/9 [00:00<00:00, 15.71it/s]Fetching 9 files:  89%|████████▉ | 8/9 [00:20<00:00, 15.71it/s]Fetching 9 files: 100%|██████████| 9/9 [00:48<00:00,  7.77s/it]Fetching 9 files: 100%|██████████| 9/9 [00:48<00:00,  5.37s/it]
+/home/.cache/huggingface/hub/models--core12345--ChipMATE-P-4B/snapshots/cf59695163ad3e4b63bcc6c4eaa91b05fedc4a2e
+== 7/7 record versions in env_versions.txt
+Thu Dec 24 11:00:49 UTC 2026
+repo commit: 2fa21e39b428711def1a8ccfb54fefe1aaa565fe
+NVIDIA A100-PCIE-40GB, 40960 MiB, 580.126.20
+driver CUDA: 13.0 | cpus: 16
+Icarus Verilog version 13.0 (stable) (v13_0)
+ChipMATE/paper_repro/gpu/setup.sh: line 14: verilator: command not found
+python 3.12.16 | vllm 0.35.0 | torch 2.14.0+cu130 | torch CUDA 13.0
+Setup done. Next: bash ChipMATE/paper_repro/gpu/start_servers.sh 4B
+starting ChipMATE-V-4B on :8001
+  :8001 ready
+starting ChipMATE-P-4B on :8002
+  :8002 ready
+memory.used [MiB], memory.total [MiB]
+35197 MiB, 40960 MiB
+Both agents are up. Next: bash ChipMATE/paper_repro/gpu/smoke_test.sh 4B
+== preflight
+156 original specs and references are identical to the VerilogEval v2 files
+57 reworded problems get a card
+64 changed and unchanged problems; each testbench tells the old design from the new one
+44 RTLLM problems are used; left out: radix2_div ring_counter fsm LIFObuffer calendar clkgenerator
+3b4ba2d91beadbaef02d031e958ae6ccff7d5c0a59ee22b1a6db032926d0e618 verilogeval_v2.jsonl
+14b9e1854df5017b890c4cd6f43337130ff52cb609574f401be635a40f0d7cc3 verilogeval_v2_reworded_v2.jsonl
+da66ad1084f54db659b72f47e8c8295993043dfbff066ef246d8ebe006005911 cards57.jsonl
+390f63e059cec416fa315fe8568be95589a75a9c04ceec1703f2e39ff17ae7cd changed.jsonl
+c016b732f4cfb67b10f0e7e17bab3b7b15fdb3ae5ec72e9b2107b4d8c88ca58a rtllm44.jsonl
+1996942f9eb190ae52f666f906da1e3b45e6234299875b3f12cd8de4bc3d45dc library.jsonl
+model V 7fbb17249a49d109787bbc024a7a21b83302a1c2
+model P cf59695163ad3e4b63bcc6c4eaa91b05fedc4a2e
+2026-12-24T11:07:09Z start original 5 (spent Rs 15)
+2026-12-24T13:10:24Z end   original 5 (spent Rs 188)
+2026-12-24T13:10:24Z start changed 10 (spent Rs 188)
+2026-12-24T14:14:42Z end   changed 10 (spent Rs 279)
+2026-12-24T14:14:42Z start memory 5 (spent Rs 279)
+2026-12-24T15:11:35Z end   memory 5 (spent Rs 358)
+2026-12-24T15:11:35Z start rtllm 5 (spent Rs 358)
+2026-12-24T16:14:28Z end   rtllm 5 (spent Rs 447)
+2026-12-24T16:14:28Z start original 10 (spent Rs 447)
+2026-12-24T18:19:06Z end   original 10 (spent Rs 622)
+2026-12-24T18:19:06Z start rtllm 10 (spent Rs 622)
+2026-12-24T19:20:51Z end   rtllm 10 (spent Rs 708)
+ALL DONE, spent about Rs 708. Copy runs/final_* to the Mac, check the manifest there, then destroy the instance.
+BOOTSTRAP DONE
+exit 0

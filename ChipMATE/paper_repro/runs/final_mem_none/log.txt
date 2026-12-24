@@ -1,0 +1,49 @@
+config: input=/home/ChipMATE_v2/ChipMATE/paper_repro/runs/final_evidence/cards57.jsonl out=/home/ChipMATE_v2/ChipMATE/paper_repro/runs/final_mem_none V=core12345/ChipMATE-V-4B P=core12345/ChipMATE-P-4B n_samples=5 n_inner=6 max_turns=1 verify_tests=1000 temp=1.0 top_k=not sent logprobs=False max_tokens=4096 no_backtrack=False memory=off lib_min_score=63.6 vote=True compile_repair=False lint=False lint_pick=False feedback_history=False retry_fresh=False retry_memory=off
+VEv2 framework REWORDED_V2 (no perturb, temp=1.0): 57 problems × 5 samples
+  reference fails its own testbench: ['Prob099_m2014_q6c']
+  285 jobs todo (resume 0)
+  [10/285] rate=0.24/s eta=1168s last=Prob056_ece241_2013_q7 s=0 v=pass
+  [20/285] rate=0.17/s eta=1605s last=Prob057_kmap2 s=0 v=mismatch
+  [30/285] rate=0.13/s eta=1985s last=Prob068_countbcd s=4 v=compile_fail
+  [40/285] rate=0.12/s eta=2016s last=Prob073_dff16e s=4 v=pass
+  [50/285] rate=0.12/s eta=1925s last=Prob076_always_case s=4 v=pass
+  [60/285] rate=0.12/s eta=1841s last=Prob080_timer s=4 v=pass
+  [70/285] rate=0.12/s eta=1814s last=Prob084_ece241_2013_q12 s=4 v=pass
+  [80/285] rate=0.12/s eta=1699s last=Prob087_gates s=0 v=pass
+  [90/285] rate=0.12/s eta=1682s last=Prob093_ece241_2014_q3 s=1 v=pass
+  [100/285] rate=0.11/s eta=1635s last=Prob100_fsm3comb s=1 v=pass
+  [110/285] rate=0.11/s eta=1551s last=Prob105_rotate100 s=2 v=mismatch
+  [120/285] rate=0.11/s eta=1435s last=Prob112_always_case2 s=0 v=pass
+  [130/285] rate=0.11/s eta=1352s last=Prob113_2012_q1g s=3 v=mismatch
+  [140/285] rate=0.11/s eta=1287s last=Prob116_m2014_q3 s=4 v=mismatch
+[chipmate] response truncated at max_tokens
+  [150/285] rate=0.11/s eta=1223s last=Prob122_kmap4 s=1 v=compile_fail
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+  [160/285] rate=0.11/s eta=1176s last=Prob124_rule110 s=0 v=compile_fail
+  [170/285] rate=0.11/s eta=1092s last=Prob128_fsm_ps2 s=0 v=mismatch
+[chipmate] response truncated at max_tokens
+  [180/285] rate=0.10/s eta=1001s last=Prob129_ece241_2013_q8 s=4 v=pass
+  [190/285] rate=0.10/s eta=922s last=Prob137_fsm_serial s=4 v=pass
+  [200/285] rate=0.10/s eta=823s last=Prob139_2013_q2bfsm s=3 v=mismatch
+  [210/285] rate=0.10/s eta=753s last=Prob141_count_clock s=4 v=mismatch
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+  [220/285] rate=0.10/s eta=670s last=Prob143_fsm_onehot s=4 v=mismatch
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+  [230/285] rate=0.09/s eta=588s last=Prob146_fsm_serialdata s=1 v=mismatch
+  [240/285] rate=0.09/s eta=478s last=Prob146_fsm_serialdata s=4 v=mismatch
+  [250/285] rate=0.09/s eta=378s last=Prob149_ece241_2013_q4 s=4 v=compile_fail
+  [260/285] rate=0.09/s eta=281s last=Prob151_review2015_fsm s=4 v=mismatch
+  [270/285] rate=0.09/s eta=173s last=Prob153_gshare s=1 v=compile_fail
+  [280/285] rate=0.08/s eta=59s last=Prob156_review2015_fancytimer s=0 v=compile_fail
+
+V=core12345/ChipMATE-V-4B n_inner=6 max_turns=1 verify_tests=1000 temp=1.0 input=cards57.jsonl
+  problems with samples: 57/57; generations failed this run: 0 (not saved; re-run to retry)
+  official testbench, all problems:        pass@1=44.9%  pass@5=57.9%  over 57 problems
+  official testbench, reference passes:    pass@1=45.7%  pass@5=58.9%  over 56 problems
+  repo random testbench (synth_tb):        pass@1=48.1%  pass@5=61.4%  over 57 problems
+  paper: Agents-4B 75.0 / 76.3, Agents-9B 80.1 / 82.4

@@ -1,0 +1,2 @@
+2026-12-24T15:11:35Z n=5 parallel=17 input=rtllm44.jsonl N_INNER=3 MAX_TURNS=5
+2026-12-24T18:19:06Z n=10 parallel=17 input=rtllm44.jsonl N_INNER=3 MAX_TURNS=5

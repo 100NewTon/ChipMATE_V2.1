@@ -1,0 +1,59 @@
+== A. completeness
+final_orig_loop     1560 samples, 156 problems, 10-10 per problem
+final_orig_best     1560 samples, 156 problems, 10-10 per problem
+final_changed        640 samples, 64 problems, 10-10 per problem
+final_mem_none       285 samples, 57 problems, 5-5 per problem
+final_mem_real       285 samples, 57 problems, 5-5 per problem
+final_mem_placebo    285 samples, 57 problems, 5-5 per problem
+final_rtllm_loop     440 samples, 44 problems, 10-10 per problem
+final_rtllm_best     440 samples, 44 problems, 10-10 per problem
+
+== B. original VerilogEval v2 specs, same session, 1560 samples per arm
+loop, 3 turns: pass@1 71.7 (sampling interval +-1.4), pass@5 86.0, comb 83.2, seq 70.7, FSM 50.0
+      BELOW the reported value (75.0)
+      one Verilog candidate alone 63.8 (reported 67.4); pairs per sample 5.60; tokens per sample 6634; answers cut at the limit 0.33%
+loop, 5 turns: pass@1 71.2 (sampling interval +-1.4), pass@5 85.8, comb 82.7, seq 70.9, FSM 48.9
+      BELOW the reported value (75.0)
+      one Verilog candidate alone 63.8 (reported 67.4); pairs per sample 7.73; tokens per sample 9657; answers cut at the limit 0.34%
+best setup: pass@1 84.5 (sampling interval +-0.9), pass@5 91.3, comb 93.7, seq 79.5, FSM 71.8
+      ABOVE the reported value (75.0)
+      one Verilog candidate alone 63.1 (reported 67.4); pairs per sample 8.20; tokens per sample 9347; answers cut at the limit 0.27%
+best setup - 3-turn loop (main; more generation)   +12.8 [+9.8, +16.0]      HOLDS on the original specs
+best setup - 5-turn loop (closest budget)          +13.3 [+10.1, +16.7]     HOLDS on the original specs
+6-pair vote - 3-turn loop (same budget)            +10.3 [+7.4, +13.2]      HOLDS on the original specs
+second round, same candidates                      +2.6 [+1.5, +3.7]        HOLDS on the original specs
+5 turns - 3 turns, same samples                    -0.4 [-1.4, +0.5]        NOT SHOWN on the original specs
+
+== C. memory placebo: one round, card problems only, same session, 285 samples per arm
+pass@1 after the vote (primary): no card 44.9, real card 24.6, unrelated card 36.1
+   real - none -20.4 [-29.5, -11.6]   unrelated - none -8.8 [-15.1, -3.5]   real - unrelated -11.6 [-19.3, -4.6]
+share of candidates that pass: no card 26.1, real card 16.2, unrelated card 19.8
+   real - none -9.9 [-16.0, -4.2]   unrelated - none -6.4 [-10.5, -2.5]   real - unrelated -3.6 [-7.9, +0.6]
+VERDICT BOTH: an unrelated card hurts, and a similar-looking card hurts more
+
+== D. passing answers that nearly copy the reference (10+ line references, 90%+ of tokens in order)
+final_orig_loop    611/752 = 81% over 113 problems
+final_orig_best    753/921 = 82% over 113 problems
+4b_paper_origspec  588/741 = 79% over 113 problems
+4b_paper           321/577 = 56% over 113 problems
+4b_b0              359/595 = 60% over 113 problems
+4b_v6e             470/729 = 64% over 113 problems
+
+== E. changed specs: our best setup, 320 samples of each kind, 32 problems
+pass@1 (primary): unchanged 57.2, changed 30.9, difference -26.2 [-40.6, -12.8]
+share of candidates that pass: unchanged 27.1, changed 13.7, difference -13.4 [-22.0, -5.9]
+changed specs answered with the old published design: 15 of 320 answers (15 of 221 failures, 5 problems); 3.2% of first-round candidates
+VERDICT RECALL: the pair loses points when a published rule changes; part of its score on these problems is recall
+
+== F. RTLLM v2, 44 usable problems, same session, 440 samples per arm
+loop, 3 turns: pass@1 68.2 (sampling interval +-3.0), pass@5 85.5
+      one Verilog candidate alone 66.9; pairs per sample 6.84; tokens per sample 11725; answers cut at the limit 0.52%
+loop, 5 turns: pass@1 67.3 (sampling interval +-2.9), pass@5 85.3
+      one Verilog candidate alone 66.9; pairs per sample 10.35; tokens per sample 18442; answers cut at the limit 0.51%
+best setup: pass@1 83.9 (sampling interval +-1.3), pass@5 89.5
+      one Verilog candidate alone 67.2; pairs per sample 9.56; tokens per sample 15827; answers cut at the limit 0.32%
+best setup - 3-turn loop (main; more generation)   +15.7 [+9.8, +21.8]      HOLDS on RTLLM
+best setup - 5-turn loop (closest budget)          +16.6 [+10.0, +23.6]     HOLDS on RTLLM
+6-pair vote - 3-turn loop (same budget)            +13.2 [+8.0, +18.6]      HOLDS on RTLLM
+second round, same candidates                      +2.5 [+0.7, +4.8]        HOLDS on RTLLM
+5 turns - 3 turns, same samples                    -0.9 [-3.4, +1.6]        NOT SHOWN on RTLLM

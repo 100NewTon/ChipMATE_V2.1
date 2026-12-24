@@ -1,0 +1,259 @@
+config: input=/home/ChipMATE_v2/ChipMATE/examples/verilogeval_v2.jsonl out=/home/ChipMATE_v2/ChipMATE/paper_repro/runs/final_orig_loop V=core12345/ChipMATE-V-4B P=core12345/ChipMATE-P-4B n_samples=5 n_inner=3 max_turns=5 verify_tests=1000 temp=1.0 top_k=not sent logprobs=False max_tokens=4096 no_backtrack=False memory=off lib_min_score=0 vote=False compile_repair=False lint=False lint_pick=False feedback_history=False retry_fresh=False retry_memory=off
+VEv2 framework REWORDED_V2 (no perturb, temp=1.0): 156 problems × 5 samples
+  reference fails its own testbench: ['Prob099_m2014_q6c']
+  780 jobs todo (resume 0)
+  [10/780] rate=0.37/s eta=2089s last=Prob002_m2014_q4i s=3 v=pass
+  [20/780] rate=0.38/s eta=1986s last=Prob001_zero s=2 v=pass
+  [30/780] rate=0.41/s eta=1818s last=Prob006_vectorr s=2 v=pass
+  [40/780] rate=0.38/s eta=1946s last=Prob009_popcount3 s=3 v=pass
+  [50/780] rate=0.39/s eta=1864s last=Prob011_norgate s=2 v=pass
+  [60/780] rate=0.37/s eta=1937s last=Prob013_m2014_q4e s=2 v=pass
+  [70/780] rate=0.38/s eta=1849s last=Prob015_vector1 s=2 v=pass
+  [80/780] rate=0.37/s eta=1908s last=Prob017_mux2to1v s=0 v=pass
+  [90/780] rate=0.35/s eta=1976s last=Prob019_m2014_q4f s=2 v=pass
+  [100/780] rate=0.34/s eta=1986s last=Prob021_mux256to1v s=3 v=pass
+  [110/780] rate=0.34/s eta=1959s last=Prob024_hadd s=0 v=pass
+  [120/780] rate=0.34/s eta=1931s last=Prob025_reduction s=2 v=pass
+  [130/780] rate=0.32/s eta=2009s last=Prob028_m2014_q4a s=0 v=pass
+  [140/780] rate=0.32/s eta=1998s last=Prob029_m2014_q4g s=3 v=pass
+  [150/780] rate=0.32/s eta=1945s last=Prob031_dff s=3 v=pass
+[chipmate] response truncated at max_tokens
+  [160/780] rate=0.32/s eta=1950s last=Prob033_ece241_2014_q1c s=2 v=pass
+  [170/780] rate=0.31/s eta=1959s last=Prob036_ringer s=0 v=pass
+  [180/780] rate=0.30/s eta=1996s last=Prob038_count15 s=0 v=pass
+[chipmate] response truncated at max_tokens
+  [190/780] rate=0.29/s eta=2037s last=Prob040_count10 s=0 v=pass
+  [200/780] rate=0.29/s eta=1998s last=Prob041_dff8r s=2 v=pass
+  [210/780] rate=0.28/s eta=2062s last=Prob044_vectorgates s=3 v=pass
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+  [220/780] rate=0.26/s eta=2147s last=Prob046_dff8p s=4 v=pass
+  [230/780] rate=0.25/s eta=2159s last=Prob042_vector4 s=1 v=pass
+[chipmate] response truncated at max_tokens
+  [240/780] rate=0.25/s eta=2165s last=Prob050_kmap1 s=2 v=pass
+  [250/780] rate=0.24/s eta=2177s last=Prob051_gates4 s=4 v=pass
+  [260/780] rate=0.23/s eta=2230s last=Prob043_vector5 s=3 v=pass
+  [270/780] rate=0.23/s eta=2232s last=Prob054_edgedetect s=2 v=pass
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+  [280/780] rate=0.22/s eta=2295s last=Prob053_m2014_q4d s=3 v=mismatch
+  [290/780] rate=0.21/s eta=2353s last=Prob061_2014_q4a s=0 v=pass
+[chipmate] response truncated at max_tokens
+  [300/780] rate=0.21/s eta=2328s last=Prob062_bugs_mux2 s=3 v=mismatch
+  [310/780] rate=0.21/s eta=2283s last=Prob056_ece241_2013_q7 s=4 v=pass
+  [320/780] rate=0.19/s eta=2379s last=Prob067_countslow s=1 v=pass
+  [330/780] rate=0.19/s eta=2431s last=Prob064_vector3 s=0 v=pass
+  [340/780] rate=0.18/s eta=2390s last=Prob071_always_casez s=1 v=pass
+  [350/780] rate=0.18/s eta=2407s last=Prob073_dff16e s=1 v=pass
+  [360/780] rate=0.18/s eta=2386s last=Prob075_counter_2bc s=0 v=pass
+  [370/780] rate=0.17/s eta=2361s last=Prob076_always_case s=3 v=pass
+  [380/780] rate=0.17/s eta=2313s last=Prob078_dualedge s=0 v=pass
+  [390/780] rate=0.17/s eta=2314s last=Prob075_counter_2bc s=1 v=mismatch
+  [400/780] rate=0.17/s eta=2273s last=Prob083_mt2015_q4b s=1 v=pass
+  [410/780] rate=0.16/s eta=2280s last=Prob079_fsm3onehot s=1 v=mismatch
+  [420/780] rate=0.16/s eta=2252s last=Prob082_lfsr32 s=2 v=mismatch
+  [430/780] rate=0.16/s eta=2207s last=Prob084_ece241_2013_q12 s=4 v=pass
+  [440/780] rate=0.15/s eta=2212s last=Prob086_lfsr5 s=3 v=mismatch
+  [450/780] rate=0.15/s eta=2203s last=Prob088_ece241_2014_q5b s=2 v=mismatch
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+  [460/780] rate=0.14/s eta=2279s last=Prob095_review2015_fsmshift s=1 v=mismatch
+  [470/780] rate=0.14/s eta=2247s last=Prob094_gatesv s=1 v=mismatch
+  [480/780] rate=0.14/s eta=2159s last=Prob098_circuit7 s=1 v=pass
+  [490/780] rate=0.14/s eta=2112s last=Prob101_circuit4 s=0 v=pass
+  [500/780] rate=0.14/s eta=2055s last=Prob103_circuit2 s=3 v=pass
+  [510/780] rate=0.13/s eta=2031s last=Prob102_circuit3 s=0 v=mismatch
+  [520/780] rate=0.13/s eta=1948s last=Prob103_circuit2 s=1 v=mismatch
+  [530/780] rate=0.13/s eta=1881s last=Prob108_rule90 s=4 v=pass
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+  [540/780] rate=0.13/s eta=1822s last=Prob108_rule90 s=1 v=pass
+  [550/780] rate=0.13/s eta=1781s last=Prob112_always_case2 s=2 v=pass
+  [560/780] rate=0.12/s eta=1761s last=Prob111_fsm2s s=3 v=pass
+  [570/780] rate=0.12/s eta=1733s last=Prob115_shift18 s=0 v=mismatch
+  [580/780] rate=0.12/s eta=1664s last=Prob118_history_shift s=3 v=pass
+  [590/780] rate=0.12/s eta=1588s last=Prob118_history_shift s=4 v=pass
+[chipmate] response truncated at max_tokens
+  [600/780] rate=0.12/s eta=1520s last=Prob123_bugs_addsubz s=1 v=pass
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+  [610/780] rate=0.11/s eta=1497s last=Prob121_2014_q3bfsm s=4 v=pass
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+  [620/780] rate=0.11/s eta=1430s last=Prob127_lemmings1 s=0 v=pass
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+  [630/780] rate=0.11/s eta=1336s last=Prob129_ece241_2013_q8 s=1 v=pass
+[chipmate] response truncated at max_tokens
+  [640/780] rate=0.11/s eta=1235s last=Prob127_lemmings1 s=2 v=pass
+  [650/780] rate=0.11/s eta=1137s last=Prob132_always_if2 s=3 v=pass
+[chipmate] response truncated at max_tokens
+  [660/780] rate=0.11/s eta=1059s last=Prob133_2014_q3fsm s=4 v=mismatch
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+  [670/780] rate=0.11/s eta=972s last=Prob135_m2014_q6b s=4 v=mismatch
+[chipmate] response truncated at max_tokens
+  [680/780] rate=0.11/s eta=880s last=Prob124_rule110 s=4 v=compile_fail
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+  [690/780] rate=0.11/s eta=800s last=Prob139_2013_q2bfsm s=0 v=pass
+  [700/780] rate=0.11/s eta=717s last=Prob141_count_clock s=3 v=mismatch
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+  [710/780] rate=0.11/s eta=633s last=Prob145_circuit8 s=2 v=mismatch
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+  [720/780] rate=0.11/s eta=546s last=Prob144_conwaylife s=1 v=mismatch
+[chipmate] response truncated at max_tokens
+  [730/780] rate=0.11/s eta=454s last=Prob147_circuit10 s=4 v=mismatch
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+  [740/780] rate=0.11/s eta=368s last=Prob148_2013_q2afsm s=2 v=mismatch
+  [750/780] rate=0.11/s eta=278s last=Prob151_review2015_fsm s=4 v=pass
+  [760/780] rate=0.11/s eta=188s last=Prob154_fsm_ps2data s=0 v=mismatch
+  [770/780] rate=0.11/s eta=94s last=Prob153_gshare s=4 v=pass
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+  [780/780] rate=0.11/s eta=0s last=Prob155_lemmings4 s=3 v=mismatch
+
+V=core12345/ChipMATE-V-4B n_inner=3 max_turns=5 verify_tests=1000 temp=1.0 input=verilogeval_v2.jsonl
+  problems with samples: 156/156; generations failed this run: 0 (not saved; re-run to retry)
+  official testbench, all problems:        pass@1=70.4%  pass@5=85.9%  over 156 problems
+  official testbench, reference passes:    pass@1=70.8%  pass@5=86.5%  over 155 problems
+  repo random testbench (synth_tb):        pass@1=71.9%  pass@5=85.9%  over 156 problems
+  paper: Agents-4B 75.0 / 76.3, Agents-9B 80.1 / 82.4
+config: input=/home/ChipMATE_v2/ChipMATE/examples/verilogeval_v2.jsonl out=/home/ChipMATE_v2/ChipMATE/paper_repro/runs/final_orig_loop V=core12345/ChipMATE-V-4B P=core12345/ChipMATE-P-4B n_samples=10 n_inner=3 max_turns=5 verify_tests=1000 temp=1.0 top_k=not sent logprobs=False max_tokens=4096 no_backtrack=False memory=off lib_min_score=0 vote=False compile_repair=False lint=False lint_pick=False feedback_history=False retry_fresh=False retry_memory=off
+VEv2 framework REWORDED_V2 (no perturb, temp=1.0): 156 problems × 10 samples
+  reference fails its own testbench: ['Prob099_m2014_q6c']
+  780 jobs todo (resume 780)
+  [10/780] rate=0.38/s eta=2030s last=Prob001_zero s=8 v=pass
+  [20/780] rate=0.38/s eta=1997s last=Prob004_vector2 s=8 v=pass
+  [30/780] rate=0.38/s eta=1993s last=Prob006_vectorr s=9 v=pass
+  [40/780] rate=0.34/s eta=2150s last=Prob010_mt2015_q4a s=5 v=pass
+  [50/780] rate=0.38/s eta=1914s last=Prob011_norgate s=9 v=pass
+  [60/780] rate=0.36/s eta=2022s last=Prob014_andgate s=5 v=pass
+  [70/780] rate=0.33/s eta=2158s last=Prob016_m2014_q4j s=5 v=pass
+  [80/780] rate=0.32/s eta=2216s last=Prob017_mux2to1v s=8 v=pass
+  [90/780] rate=0.31/s eta=2225s last=Prob017_mux2to1v s=5 v=pass
+  [100/780] rate=0.32/s eta=2120s last=Prob018_mux256to1 s=9 v=pass
+  [110/780] rate=0.31/s eta=2140s last=Prob023_vector100r s=9 v=pass
+  [120/780] rate=0.31/s eta=2154s last=Prob025_reduction s=9 v=pass
+  [130/780] rate=0.30/s eta=2169s last=Prob028_m2014_q4a s=6 v=pass
+[chipmate] response truncated at max_tokens
+  [140/780] rate=0.30/s eta=2148s last=Prob029_m2014_q4g s=8 v=pass
+[chipmate] response truncated at max_tokens
+  [150/780] rate=0.29/s eta=2149s last=Prob031_dff s=7 v=pass
+[chipmate] response truncated at max_tokens
+  [160/780] rate=0.29/s eta=2154s last=Prob034_dff8 s=7 v=pass
+  [170/780] rate=0.29/s eta=2117s last=Prob021_mux256to1v s=5 v=mismatch
+  [180/780] rate=0.28/s eta=2114s last=Prob037_review2015_count1k s=7 v=pass
+  [190/780] rate=0.29/s eta=2066s last=Prob039_always_if s=8 v=pass
+  [200/780] rate=0.29/s eta=2016s last=Prob041_dff8r s=6 v=pass
+  [210/780] rate=0.28/s eta=2059s last=Prob044_vectorgates s=7 v=pass
+  [220/780] rate=0.27/s eta=2099s last=Prob046_dff8p s=8 v=mismatch
+  [230/780] rate=0.26/s eta=2119s last=Prob048_m2014_q4c s=7 v=pass
+  [240/780] rate=0.25/s eta=2150s last=Prob050_kmap1 s=8 v=pass
+  [250/780] rate=0.24/s eta=2179s last=Prob052_gates100 s=7 v=pass
+  [260/780] rate=0.24/s eta=2162s last=Prob054_edgedetect s=5 v=pass
+  [270/780] rate=0.24/s eta=2099s last=Prob055_conditional s=9 v=pass
+  [280/780] rate=0.24/s eta=2103s last=Prob058_alwaysblock2 s=6 v=pass
+  [290/780] rate=0.24/s eta=2061s last=Prob043_vector5 s=6 v=pass
+  [300/780] rate=0.23/s eta=2106s last=Prob063_review2015_shiftcount s=5 v=pass
+  [310/780] rate=0.22/s eta=2176s last=Prob057_kmap2 s=8 v=mismatch
+  [320/780] rate=0.21/s eta=2177s last=Prob066_edgecapture s=9 v=pass
+  [330/780] rate=0.21/s eta=2129s last=Prob063_review2015_shiftcount s=6 v=mismatch
+  [340/780] rate=0.20/s eta=2162s last=Prob071_always_casez s=7 v=pass
+  [350/780] rate=0.20/s eta=2182s last=Prob072_thermostat s=6 v=pass
+  [360/780] rate=0.19/s eta=2177s last=Prob070_ece241_2013_q2 s=8 v=mismatch
+  [370/780] rate=0.19/s eta=2113s last=Prob076_always_case s=6 v=pass
+  [380/780] rate=0.20/s eta=2044s last=Prob074_ece241_2014_q4 s=6 v=pass
+  [390/780] rate=0.19/s eta=2044s last=Prob081_7458 s=7 v=pass
+  [400/780] rate=0.18/s eta=2093s last=Prob083_mt2015_q4b s=8 v=pass
+  [410/780] rate=0.18/s eta=2078s last=Prob085_shift4 s=5 v=pass
+  [420/780] rate=0.18/s eta=2052s last=Prob087_gates s=5 v=pass
+  [430/780] rate=0.17/s eta=2067s last=Prob084_ece241_2013_q12 s=8 v=pass
+  [440/780] rate=0.17/s eta=2015s last=Prob088_ece241_2014_q5b s=6 v=pass
+  [450/780] rate=0.16/s eta=2069s last=Prob089_ece241_2014_q5a s=7 v=pass
+  [460/780] rate=0.15/s eta=2071s last=Prob092_gatesv100 s=6 v=pass
+  [470/780] rate=0.15/s eta=2077s last=Prob093_ece241_2014_q3 s=8 v=mismatch
+  [480/780] rate=0.15/s eta=2024s last=Prob095_review2015_fsmshift s=6 v=mismatch
+  [490/780] rate=0.15/s eta=1976s last=Prob101_circuit4 s=7 v=pass
+  [500/780] rate=0.14/s eta=1949s last=Prob097_mux9to1v s=8 v=mismatch
+  [510/780] rate=0.14/s eta=1916s last=Prob102_circuit3 s=5 v=mismatch
+  [520/780] rate=0.14/s eta=1865s last=Prob103_circuit2 s=8 v=mismatch
+  [530/780] rate=0.14/s eta=1839s last=Prob109_fsm1 s=8 v=pass
+[chipmate] response truncated at max_tokens
+  [540/780] rate=0.14/s eta=1773s last=Prob104_mt2015_muxdff s=8 v=mismatch
+[chipmate] response truncated at max_tokens
+  [550/780] rate=0.13/s eta=1767s last=Prob112_always_case2 s=7 v=pass
+  [560/780] rate=0.13/s eta=1720s last=Prob112_always_case2 s=6 v=mismatch
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+  [570/780] rate=0.12/s eta=1726s last=Prob115_shift18 s=6 v=mismatch
+  [580/780] rate=0.12/s eta=1639s last=Prob114_bugs_case s=9 v=pass
+  [590/780] rate=0.12/s eta=1562s last=Prob116_m2014_q3 s=9 v=mismatch
+  [600/780] rate=0.12/s eta=1494s last=Prob123_bugs_addsubz s=6 v=pass
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+  [610/780] rate=0.11/s eta=1482s last=Prob119_fsm3 s=5 v=pass
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+  [620/780] rate=0.11/s eta=1420s last=Prob126_circuit6 s=9 v=pass
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+  [630/780] rate=0.11/s eta=1351s last=Prob128_fsm_ps2 s=6 v=mismatch
+  [640/780] rate=0.11/s eta=1253s last=Prob125_kmap3 s=9 v=compile_fail
+  [650/780] rate=0.11/s eta=1156s last=Prob132_always_if2 s=7 v=pass
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+  [660/780] rate=0.11/s eta=1069s last=Prob131_mt2015_q4 s=7 v=mismatch
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+  [670/780] rate=0.11/s eta=981s last=Prob133_2014_q3fsm s=7 v=mismatch
+  [680/780] rate=0.11/s eta=894s last=Prob136_m2014_q6 s=6 v=mismatch
+[chipmate] response truncated at max_tokens
+  [690/780] rate=0.11/s eta=814s last=Prob139_2013_q2bfsm s=5 v=mismatch
+  [700/780] rate=0.11/s eta=723s last=Prob140_fsm_hdlc s=8 v=pass
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+  [710/780] rate=0.11/s eta=639s last=Prob142_lemmings2 s=5 v=mismatch
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+  [720/780] rate=0.11/s eta=552s last=Prob143_fsm_onehot s=7 v=compile_fail
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+  [730/780] rate=0.11/s eta=460s last=Prob146_fsm_serialdata s=5 v=mismatch
+[chipmate] response truncated at max_tokens
+[chipmate] response truncated at max_tokens
+  [740/780] rate=0.11/s eta=369s last=Prob148_2013_q2afsm s=7 v=pass
+[chipmate] response truncated at max_tokens
+  [750/780] rate=0.11/s eta=281s last=Prob151_review2015_fsm s=5 v=mismatch
+  [760/780] rate=0.11/s eta=189s last=Prob152_lemmings3 s=9 v=pass
+  [770/780] rate=0.10/s eta=95s last=Prob155_lemmings4 s=9 v=mismatch
+[chipmate] response truncated at max_tokens
+  [780/780] rate=0.10/s eta=0s last=Prob156_review2015_fancytimer s=9 v=mismatch
+
+V=core12345/ChipMATE-V-4B n_inner=3 max_turns=5 verify_tests=1000 temp=1.0 input=verilogeval_v2.jsonl
+  problems with samples: 156/156; generations failed this run: 0 (not saved; re-run to retry)
+  official testbench, all problems:        pass@1=71.2%  pass@5=85.8%  over 156 problems
+  official testbench, reference passes:    pass@1=71.7%  pass@5=86.4%  over 155 problems
+  repo random testbench (synth_tb):        pass@1=72.4%  pass@5=86.3%  over 156 problems
+  paper: Agents-4B 75.0 / 76.3, Agents-9B 80.1 / 82.4

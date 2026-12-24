@@ -1,0 +1,7 @@
+Thu Dec 24 11:00:49 UTC 2026
+repo commit: 2fa21e39b428711def1a8ccfb54fefe1aaa565fe
+NVIDIA A100-PCIE-40GB, 40960 MiB, 580.126.20
+driver CUDA: 13.0 | cpus: 16
+Icarus Verilog version 13.0 (stable) (v13_0)
+ChipMATE/paper_repro/gpu/setup.sh: line 14: verilator: command not found
+python 3.12.16 | vllm 0.35.0 | torch 2.14.0+cu130 | torch CUDA 13.0
