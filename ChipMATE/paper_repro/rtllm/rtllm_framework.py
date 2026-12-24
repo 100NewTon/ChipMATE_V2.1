@@ -18,6 +18,7 @@ REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 sys.path.insert(0, REPO_ROOT)
 from chipmate.backends import OpenAICompatBackend
 from chipmate.inference import run_problem
+from chipmate.cross_verify import run_tool
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from official_tb import score_rtllm
 
@@ -118,8 +119,7 @@ def score(candidate, ref, tb):
         open(f'{td}/ref.sv','w').write(refr)
         open(f'{td}/tb.sv','w').write(tb)
         try:
-            r = subprocess.run(['iverilog','-g2012','-o','s.vvp','-s','tb','dut.sv','ref.sv','tb.sv'],
-                              cwd=td, capture_output=True, text=True, timeout=30)
+            r = run_tool(['iverilog','-g2012','-o','s.vvp','-s','tb','dut.sv','ref.sv','tb.sv'], 30, cwd=td)
             if r.returncode != 0: return 'compile_fail'
             sim = subprocess.run(['vvp','s.vvp'], cwd=td, capture_output=True, text=True, timeout=30)
             out = sim.stdout

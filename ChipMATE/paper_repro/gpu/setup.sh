@@ -43,14 +43,15 @@ iv_version | grep 'version 13\.' || { echo "ERROR: iverilog 13 is not first on P
 # CHIPMATE_LINT / CHIPMATE_LINT_PICK lint with Verilator. Its warning codes were measured on 5.054;
 # Ubuntu's apt has 4.x (22.04, lacks WIDTHTRUNC and others) or 5.020 (24.04), so build the measured version.
 echo "== 3/7 Verilator 5.054 (built from source, ~10 min)"
-if ! vl_version | grep -q '^Verilator 5\.054'; then
+# SKIP_VERILATOR=1 saves the build when no lint arm will run.
+if [ -z "${SKIP_VERILATOR:-}" ] && ! vl_version | grep -q '^Verilator 5\.054'; then
   tmp=$(mktemp -d)
   git -c advice.detachedHead=false clone -q --depth 1 --branch v5.054 https://github.com/verilator/verilator.git "$tmp/verilator"
   (cd "$tmp/verilator" && autoconf && ./configure -q --prefix=/usr/local >/dev/null \
      && make -j"$(nproc)" >/dev/null 2>&1 && $SUDO make install >/dev/null)
   hash -r
 fi
-vl_version | grep '^Verilator 5\.054' || { echo "ERROR: Verilator 5.054 is not first on PATH: $(vl_version)"; exit 1; }
+[ -n "${SKIP_VERILATOR:-}" ] || vl_version | grep '^Verilator 5\.054' || { echo "ERROR: Verilator 5.054 is not first on PATH: $(vl_version)"; exit 1; }
 
 echo "== 4/7 Python 3.12 + vLLM + chipmate (5-10 min)"
 # vLLM needs Python 3.11+, and Ubuntu 22.04 has 3.10, so uv provides Python 3.12 here.
@@ -58,7 +59,7 @@ command -v uv >/dev/null || [ -x "$HOME/.local/bin/uv" ] || curl -LsSf https://a
 UV=$(command -v uv || echo "$HOME/.local/bin/uv")
 "$VENV/bin/python" -c 'import sys; assert sys.version_info >= (3, 11)' 2>/dev/null \
   || { rm -rf "$VENV"; "$UV" venv -q --seed --python 3.12 "$VENV"; }
-"$UV" pip install -q --python "$VENV/bin/python" -U vllm huggingface_hub
+"$UV" pip install -q --python "$VENV/bin/python" -U "vllm==${VLLM_VERSION:-0.35.0}" huggingface_hub  # the version of every run in the paper
 "$UV" pip install -q --python "$VENV/bin/python" -e "$CM"
 TORCH_CUDA=$("$VENV/bin/python" -c 'import torch; print(torch.version.cuda)')
 ver_ge "$DRV_CUDA" "$TORCH_CUDA" || { echo "ERROR: installed PyTorch needs CUDA $TORCH_CUDA but the driver supports only $DRV_CUDA. Rent a machine with a newer driver."; exit 1; }

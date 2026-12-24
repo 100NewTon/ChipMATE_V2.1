@@ -4,3 +4,12 @@ __pycache__/
 logs/
 data/memory_src/raw/
 data/memory_src/*.jsonl
+# Private working files: paper drafts, plans, handoffs, reports and notes
+paper/
+plans/
+claude_handoffs/
+reports/
+research_notes/
+learning/
+todo_list.md
+.claude/

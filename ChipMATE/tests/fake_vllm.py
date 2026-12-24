@@ -53,11 +53,13 @@ def serve(port, refs, good, delay=0.0):
             time.sleep(srv.delay)
             with lock:
                 srv.seen[key] = srv.seen.get(key, 0) + 1
+                srv.cards += 'Example from a DIFFERENT problem' in prompt
                 ok = rng.random() < good.get(key[:2], 0.3)
             if 'Python' in prompt.split('Question')[0]:
                 text = '<think>no idea</think><answer>\n```python\nclass TopModule:\n    pass\n```\n</answer>'
             else:
-                ref = refs[re.search(r'Question:\n(.*)\n\nAnswer:\n$', prompt, re.S).group(1)]
+                asked = prompt.split('Question:\n', 1)[1]  # feedback or a memory card may follow the question
+                ref = refs.get(asked.removesuffix('\n\nAnswer:\n')) or refs[max((s for s in refs if asked.startswith(s)), key=len)]
                 text = f'<think>é</think><answer>\n```verilog\n{ref if ok else inverted(ref)}\n```\n</answer>'
             toks = re.findall(r'\w+|\W', text)
             with lock:
@@ -74,7 +76,7 @@ def serve(port, refs, good, delay=0.0):
 
     srv = Server(('127.0.0.1', port), H)
     srv.handle_error = lambda *a: None  # clients killed in the middle of a request
-    srv.seen, srv.tokens, srv.delay = {}, 0, delay
+    srv.seen, srv.cards, srv.tokens, srv.delay = {}, 0, 0, delay
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     return srv
 
