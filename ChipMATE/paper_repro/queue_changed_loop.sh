@@ -2,7 +2,9 @@
 # The published loop (3 pairs, up to 3 turns) on the 32 problems of judge/twins.py, changed and unchanged: the input that
 # our setup had in runs/final_changed. Added after the final runs. Rules: plans/changed-loop-2026-12-25.md, fixed before the run.
 # That file is not in the repository. Its SHA-256 when this was committed: 49119e29d50557bcbe7a73c6d9019e1dbdd52b84dd1df1499b4a0b7813246bf5
-# Usage (inside tmux, servers up):  RENTED_AT=<epoch seconds when billing started> PRICE=84.24 bash queue_changed_loop.sh
+# Machine: two A30 24GB, one model each (Rs 77.76 per hour), instead of the A100 40GB in the rules. No A100 was free on 25 December;
+# changed before the run. Models, settings, scoring and the Rs 140 limit are as in the rules.
+# Usage (inside tmux, servers up):  RENTED_AT=<epoch seconds when billing started> PRICE=77.76 bash queue_changed_loop.sh
 # Safe to re-run: finished samples are kept. After a pause, move RENTED_AT forward by the length of the pause.
 set -euo pipefail
 trap 'echo "STOPPED at line $LINENO" >&2' ERR
