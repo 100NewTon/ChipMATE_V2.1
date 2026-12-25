@@ -42,7 +42,7 @@ RTLLM=../examples/rtllm_v2.jsonl
 # 13 finished 2026-12-19 (results committed). FSM difficulty check on the 304 verified memory FSMs (memory_src/fsm_check.py).
 # OUT_DIR=runs/4b_fsm_check N_SAMPLES=2 N_INNER=6 MAX_TURNS=1 CHIPMATE_VOTE=1 python3 memory_src/fsm_check.py
 [ -f ../../data/memory_src/verified_dataset.jsonl ] || gunzip -k ../../data/memory_src/verified_dataset.jsonl.gz
-# 14, 15, B0, 16 finished 2026-12-19 (results committed; analysis in plans/run-analysis-2026-12-19.md).
+# 14, 15, B0, 16 finished 2026-12-19 (results committed).
 # 14. Repair-record build pass (plan M4): 2,000 clean corpus items, paper settings, 1 sample (~2-2.5 h).
 #     Records are extracted afterwards on the Mac: python3 memory_src/build_repairs.py --extract runs/4b_repair_build
 # OUT_DIR=runs/4b_repair_build N_SAMPLES=1 N_INNER=3 MAX_TURNS=3 python3 memory_src/build_repairs.py

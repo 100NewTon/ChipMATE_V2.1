@@ -14,14 +14,9 @@ rented machine.
    - (for later) https://huggingface.co/core12345/ChipMATE-V-9B and https://huggingface.co/core12345/ChipMATE-P-9B
 3. Settings → Access Tokens → create a token with **Read** permission. Keep it (it starts with `hf_`).
 
-**A2. Code on GitHub.** Already pushed to branch `v1` of `100NewTon/ChipMATE_v2`. If you change
-anything later, `git push` from `~/ChipMATE_v2` before cloning on the GPU machine.
-The repo is **private**, so the GPU machine needs a GitHub personal access token to clone it:
-GitHub → Settings → Developer settings → Personal access tokens → Fine-grained tokens → access to
-`ChipMATE_v2` only, permission "Contents: Read-only". When `git clone` asks, give your GitHub
-username and paste the token as the password.
+**A2. Code.** Nothing to do: the repository is public, so the GPU machine can clone it without a token.
 
-**A3. SSH key** (you do not have one yet). The GPU provider asks for the public key.
+**A3. SSH key.** If you do not have one, create it. The GPU provider asks for the public key.
 
 Mac:
 ```bash
@@ -47,7 +42,7 @@ GPU:
 ```bash
 ssh -p <PORT> root@<HOST>              # the provider shows this command
 tmux new -s chip                        # later: Ctrl-b then d to detach, `tmux attach -t chip` to return
-git clone -b v1 https://github.com/100NewTon/ChipMATE_v2.git
+git clone <URL of this repository> ChipMATE_v2
 cd ChipMATE_v2
 ```
 
