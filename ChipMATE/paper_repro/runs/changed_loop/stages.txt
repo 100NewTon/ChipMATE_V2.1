@@ -1,0 +1,4 @@
+2026-12-25T11:47:03Z start twin n=10 N_INNER=3 MAX_TURNS=3
+2026-12-25T12:06:45Z end   twin: 320 of 320 samples
+2026-12-25T12:06:45Z start orig n=10 N_INNER=3 MAX_TURNS=3
+2026-12-25T12:24:08Z end   orig: 320 of 320 samples

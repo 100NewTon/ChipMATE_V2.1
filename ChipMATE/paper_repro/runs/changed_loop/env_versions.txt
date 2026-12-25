@@ -1,0 +1,8 @@
+Fri Dec 25 11:41:23 UTC 2026
+repo commit: a678904295018c1b84b16baec3704c724f0b68be
+NVIDIA A30, 24576 MiB, 595.58.03
+NVIDIA A30, 24576 MiB, 595.58.03
+driver CUDA: 13.2 | cpus: 32
+Icarus Verilog version 13.0 (stable) (v13_0)
+ChipMATE/paper_repro/gpu/setup.sh: line 14: verilator: command not found
+python 3.12.16 | vllm 0.35.0 | torch 2.14.0+cu130 | torch CUDA 13.0

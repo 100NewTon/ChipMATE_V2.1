@@ -36,7 +36,10 @@ def test_grade_rejects_stuck_answers():
     from build_verified_set import stuck
     items = fsm_check.load_items()
     for ev in ('own_tb', 'equiv_second', 'benchmark_ref', 'rtllm_tb'):
-        it = next(i for i in items if i['evidence'] == ev)
+        it = next((i for i in items if i['evidence'] == ev), None)
+        if it is None and ev == 'own_tb':  # VeriCoder only; not in the public repository
+            print('skip own_tb: no VeriCoder items')
+            continue
         assert fsm_check.grade(it, it['verilog']) == 'pass', it['id']
         bad = stuck(it['verilog'], it['top'], '0')
         assert bad is None or fsm_check.grade(it, bad) != 'pass', it['id']

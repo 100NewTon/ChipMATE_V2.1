@@ -9,6 +9,7 @@ Code changes, run logs and graded outputs from experiments with the released
   licences in `data/memory_src/README.md`).
 - `data/RUNBOOK.md`: how to repeat the runs on a rented GPU.
 
-This is a cleaned copy of a private repository. Private notes and local folder paths were removed from the whole history, so
-commit IDs differ from the ones recorded in the run logs. In `runs/final_evidence`, one folder path in the
-`environment_*.txt` file was replaced and its line in `MANIFEST.sha256` updated. No other result file covered by that manifest was changed.
+This is a cleaned copy of a private repository, so commit IDs differ from the ones recorded in the run logs. Removed from the
+whole history: private notes, local folder paths, and the items of the VeriCoder dataset, which states no licence (see
+`data/memory_src/README.md`). In `runs/final_evidence` and `runs/changed_loop`, one folder path in the `environment_*.txt` file
+was replaced and its line in `MANIFEST.sha256` updated. No other result file covered by those manifests was changed.

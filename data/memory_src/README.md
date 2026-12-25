@@ -17,6 +17,18 @@ Evaluation is VerilogEval v2 only; nothing here comes from VerilogEval or HDLBit
 
 Licenses: VeriThoughts and PyHDL-Eval MIT; ChipBench and RTLLM per their repos; VeriCoder states none (fine for research, unclear for redistribution).
 
+## VeriCoder is not in this repository
+
+VeriCoder states no licence, so its items were removed from the `.jsonl.gz` files here, and `dev.jsonl.gz` (VeriCoder only) was
+left out. Items that remain: `memory_dataset` 19,163, `verified_dataset` 8,248, `library` 8,160, `dropped` 1,338, `repair_records` 144.
+The counts below and in the reports are for the full files, which the runs used.
+
+The memory runs need the full `library.jsonl`; the file used had SHA-256
+`1996942f9eb190ae52f666f906da1e3b45e6234299875b3f12cd8de4bc3d45dc`. To rebuild it, download the sources above, then run
+`build_memory_dataset.py`, `python3 -m chipmate.memory memory_dataset.jsonl dev.jsonl`, `build_verified_set.py` and `build_library.py`.
+We have not checked that a rebuild gives the same hash. Without the full file, `queue_final.sh` and `tests/rehearse_final.py` stop in
+the preflight (41 problems get a card instead of 57).
+
 ## Committed snapshot
 
 `memory_dataset.jsonl.gz`, `dev.jsonl.gz` and `dropped.jsonl.gz` hold the build from 2026-12-16: port rule plus hand-review decontamination, 30,063 items kept. Decompress with `gunzip -k`. The function-equivalence check (`function_match.py`, results in `function_match.txt`) found no copied K-map, truth-table or waveform circuits. All 3,966 non-symmetric matches were small functions of 2 to 4 inputs, or generic adders and priority encoders, inside unrelated designs.

@@ -43,8 +43,8 @@ def test_record_only_for_a_confirmed_fix():
         print('skip: no verified_dataset.jsonl')
         return
     from build_verified_set import stuck
-    it = next(i for i in fsm_check.load_items() if i['evidence'] == 'own_tb')
-    bad = stuck(it['verilog'], it['top'], '0')
+    it, bad = next((i, b) for i in fsm_check.load_items() if i['evidence'] in ('own_tb', 'rtllm_tb')
+                   and (b := stuck(i['verilog'], i['top'], '0')))
     fb = "Verilog vs Python: 3/10 mismatches across 10 test vectors.\n  Test 1, signal 'q': got=0, exp=1"
     row = lambda carry, codes: {'id': it['id'], 'source': it['source'], 'turn_logs': [
         {'turn': 0}, {'turn': 1, 'v_carry_in': carry, 'v_feedback_in': fb, 'v_codes': codes}]}

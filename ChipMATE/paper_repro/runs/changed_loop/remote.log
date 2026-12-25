@@ -1,0 +1,50 @@
+== 0/7 GPU driver
+NVIDIA A30, 24576 MiB, 595.58.03
+NVIDIA A30, 24576 MiB, 595.58.03
+== 1/7 system packages
+debconf: delaying package configuration, since apt-utils is not installed
+== 2/7 iverilog 13 (built from source, ~5 min)
+Icarus Verilog version 13.0 (stable) (v13_0)
+== 3/7 Verilator 5.054 (built from source, ~10 min)
+== 4/7 Python 3.12 + vLLM + chipmate (5-10 min)
+== 5/7 grader check (must end with OK)
+VerilogEval: 155/156 references pass; 156/156 jsonl ref_sv identical to dataset _ref.sv
+RTLLM: 47/50 references pass
+References that fail their own testbench here (no candidate can pass these; the drivers also report pass@k without them): [('Prob099_m2014_q6c', 'compile_fail'), ('radix2_div', 'mismatch'), ('ring_counter', 'mismatch'), ('clkgenerator', 'mismatch')]
+  wrong candidate "vev2 zero driven 1": mismatch
+  wrong candidate "vev2 garbage": no_code
+  wrong candidate "rtllm adder_8bit subtracts": mismatch
+OK: graders behave as expected
+== 6/7 download models: 4B
+Fetching 9 files:   0%|          | 0/9 [00:00<?, ?it/s]Fetching 9 files:  11%|█         | 1/9 [00:00<00:03,  2.06it/s]Fetching 9 files:  44%|████▍     | 4/9 [00:00<00:00,  7.94it/s]Fetching 9 files:  67%|██████▋   | 6/9 [00:00<00:00,  9.74it/s]Fetching 9 files:  89%|████████▉ | 8/9 [00:02<00:00,  2.55it/s]Fetching 9 files: 100%|██████████| 9/9 [00:38<00:00,  8.06s/it]Fetching 9 files: 100%|██████████| 9/9 [00:38<00:00,  4.28s/it]
+/home/.cache/huggingface/hub/models--core12345--ChipMATE-V-4B/snapshots/7fbb17249a49d109787bbc024a7a21b83302a1c2
+Fetching 9 files:   0%|          | 0/9 [00:00<?, ?it/s]Fetching 9 files:  22%|██▏       | 2/9 [00:00<00:01,  4.03it/s]Fetching 9 files: 100%|██████████| 9/9 [00:38<00:00,  4.53s/it]Fetching 9 files: 100%|██████████| 9/9 [00:38<00:00,  4.24s/it]
+/home/.cache/huggingface/hub/models--core12345--ChipMATE-P-4B/snapshots/cf59695163ad3e4b63bcc6c4eaa91b05fedc4a2e
+== 7/7 record versions in env_versions.txt
+Fri Dec 25 11:41:23 UTC 2026
+repo commit: a678904295018c1b84b16baec3704c724f0b68be
+NVIDIA A30, 24576 MiB, 595.58.03
+NVIDIA A30, 24576 MiB, 595.58.03
+driver CUDA: 13.2 | cpus: 32
+Icarus Verilog version 13.0 (stable) (v13_0)
+ChipMATE/paper_repro/gpu/setup.sh: line 14: verilator: command not found
+python 3.12.16 | vllm 0.35.0 | torch 2.14.0+cu130 | torch CUDA 13.0
+Setup done. Next: bash ChipMATE/paper_repro/gpu/start_servers.sh 4B
+starting ChipMATE-V-4B on :8001, GPU 0
+  :8001 ready
+starting ChipMATE-P-4B on :8002, GPU 1
+  :8002 ready
+memory.used [MiB], memory.total [MiB]
+20929 MiB, 24576 MiB
+20919 MiB, 24576 MiB
+Both agents are up. Next: bash ChipMATE/paper_repro/gpu/smoke_test.sh 4B
+== preflight
+problems, testbenches and our setup's samples are the files of 24 December
+model V 7fbb17249a49d109787bbc024a7a21b83302a1c2
+model P cf59695163ad3e4b63bcc6c4eaa91b05fedc4a2e
+2026-12-25T11:47:03Z start twin n=10 N_INNER=3 MAX_TURNS=3
+2026-12-25T12:06:45Z end   twin: 320 of 320 samples
+2026-12-25T12:06:45Z start orig n=10 N_INNER=3 MAX_TURNS=3
+2026-12-25T12:24:08Z end   orig: 320 of 320 samples
+DONE. Copy /home/ChipMATE_v2/ChipMATE/paper_repro/runs/changed_loop to the Mac, check MANIFEST.sha256 there, then destroy the instance.
+REMOTE FINISHED

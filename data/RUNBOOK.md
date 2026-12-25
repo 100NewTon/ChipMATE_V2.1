@@ -42,7 +42,7 @@ GPU:
 ```bash
 ssh -p <PORT> root@<HOST>              # the provider shows this command
 tmux new -s chip                        # later: Ctrl-b then d to detach, `tmux attach -t chip` to return
-git clone <URL of this repository> ChipMATE_v2
+git clone https://github.com/100NewTon/ChipMATE_V2.1.git ChipMATE_v2
 cd ChipMATE_v2
 ```
 
